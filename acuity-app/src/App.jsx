@@ -692,9 +692,6 @@ export default function App() {
             <Icon name="play" size={15} />
             Watch the Story
           </button>
-          <div style={{ fontSize: 10.5, color: '#82a39c', marginTop: 10, textAlign: 'center' }}>
-            Patent Pending &mdash; &copy; Matthew C. Gee
-          </div>
         </div>
       </aside>
 
@@ -880,9 +877,6 @@ export default function App() {
             }}
           >
             <AcuitasLogo size={22} dark={false} showWordmark />
-            <div style={{ fontSize: 10.5, color: theme.sub }}>
-              Patent Pending &mdash; &copy; Matthew C. Gee
-            </div>
           </div>
         </main>
       </div>

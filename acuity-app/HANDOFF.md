@@ -1,6 +1,5 @@
 # Acuitas™ — Technical Handoff Guide
-**Behavioral Health Acuity Intelligence — inpatient to outpatient, powered by AcuiScale™**  
-*Patent Pending — © Matthew C. Gee*
+**Behavioral Health Acuity Intelligence — inpatient to outpatient, powered by AcuiScale™**
 
 ---
 
@@ -1034,5 +1033,4 @@ acuitas/
 All source code changes are managed through version control.  
 Contact the developer to request changes, new features, or a new deployment package.
 
-*Acuitas™ — Acuity You Can Act On.™*  
-*Patent Pending — © Matthew C. Gee*
+*Acuitas™ — Acuity You Can Act On.™*

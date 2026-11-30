@@ -5,9 +5,22 @@ import { uid } from './storage'
 // Inpatient units score as acuity points per staff member; ED and pediatric ED
 // score as a raw point total, because neither carries a staffing denominator.
 // Both are AcuiScale scores, read against the same GREEN / YELLOW / RED bands.
+//
+// One standard sets every starting cutoff: acuity workload per caregiver.
+// Inpatient units measure it directly (points ÷ staff on shift). The ED score
+// is not divided by staff, so its starting cutoffs are the same per-staff
+// limits multiplied by the staff who typically care for behavioral health
+// patients in the ED on a shift (RNs, techs and sitters combined):
+//   GREEN ≤ 1.5 × 16 = 24 points, YELLOW ≤ 2.5 × 16 = 40 points.
+// These are starting points. Each system then confirms or adjusts them with
+// its own evidence through the governed AcuiCalc™ calibration
+// (docs/cutoff-standard.md).
+export const PER_STAFF_CUTOFFS = Object.freeze({ greenMax: 1.5, yellowMax: 2.5 })
+export const ED_REFERENCE_STAFF = 16
+
 export const DEFAULT_THRESHOLDS = {
-  inpatient: { greenMax: 1.5, yellowMax: 2.5, unit: 'AcuiScale — acuity per staff' },
-  ed: { greenMax: 21, yellowMax: 27, unit: 'AcuiScale — total ED points' },
+  inpatient: { greenMax: PER_STAFF_CUTOFFS.greenMax, yellowMax: PER_STAFF_CUTOFFS.yellowMax, unit: 'AcuiScale — acuity per staff' },
+  ed: { greenMax: PER_STAFF_CUTOFFS.greenMax * ED_REFERENCE_STAFF, yellowMax: PER_STAFF_CUTOFFS.yellowMax * ED_REFERENCE_STAFF, unit: 'AcuiScale — total ED points' },
 }
 
 export const STAGE_COLORS = {
@@ -36,31 +49,72 @@ export function computeStage(value, thresholds) {
   return 'RED'
 }
 
+// Which system-wide zone set a location reads: inpatient, ED, or pediatric ED.
+// A pediatric ED is an ED assigned to that set, or (from earlier builds) an ED
+// whose per-unit override was the recommended pediatric 53/71.
+export function zoneSetFor(location) {
+  if (location?.type !== 'ed') return 'inpatient'
+  if (location.zoneSet === 'pedsEd') return 'pedsEd'
+  if (location.zoneSet == null) {
+    const t = location.thresholds
+    if (t && t.greenMax === PEDIATRIC_ED_THRESHOLDS.greenMax && t.yellowMax === PEDIATRIC_ED_THRESHOLDS.yellowMax) return 'pedsEd'
+  }
+  return 'ed'
+}
+
+// The app passes locations through orgScopedLocation (calibration.js), which
+// removes per-unit overrides, so every unit reads the system-wide zones. The
+// override branch remains for unstamped history saved under earlier builds.
 export function thresholdsFor(location, globalThresholds) {
-  const type = location?.type === 'ed' ? 'ed' : 'inpatient'
-  return (location?.thresholds && location.thresholds.greenMax != null)
-    ? location.thresholds
-    : (globalThresholds?.[type] || DEFAULT_THRESHOLDS[type])
+  if (location?.thresholds && location.thresholds.greenMax != null) return location.thresholds
+  const set = zoneSetFor(location)
+  if (set === 'pedsEd') return globalThresholds?.pedsEd || PEDIATRIC_ED_THRESHOLDS
+  return globalThresholds?.[set] || DEFAULT_THRESHOLDS[set]
+}
+
+// The cutoffs a saved shift score was calculated under: its calibration stamp
+// when it has one, otherwise the location's current zones.
+export function entryThresholds(entry, location, globalThresholds) {
+  const z = entry?.zones
+  if (z && z.greenMax != null && z.yellowMax != null) return z
+  return thresholdsFor(location, globalThresholds)
+}
+
+// A patient on constant (1:1) observation takes one staff member entirely, so
+// an inpatient unit's acuity per staff divides by the staff left for everyone
+// else: staff on shift minus patients on 1:1. It never drops below one, so a
+// shift with every staff member on a 1:1 still reads as far into RED rather
+// than dividing by zero. (AcuiCalc™ instrument 2; shifts saved without a 1:1
+// count read exactly as before.)
+export function oneToOneCount(entry) {
+  const n = Number(entry?.oneToOne)
+  return Number.isFinite(n) && n > 0 ? Math.floor(n) : 0
+}
+
+export function availableStaff(staff, oneToOne = 0) {
+  const s = Number(staff) || 0
+  if (s <= 0) return 0
+  return Math.max(s - (Number(oneToOne) || 0), 1)
 }
 
 export function computeEntryValue(entry, location, globalThresholds) {
   if (location?.type === 'ed') {
     return entry.points || 0
   }
-  return safeDiv(entry.points, entry.staff)
+  return safeDiv(entry.points, availableStaff(entry.staff, oneToOneCount(entry)))
 }
 
 export function entryStage(entry, location, globalThresholds) {
   const value = computeEntryValue(entry, location, globalThresholds)
-  const th = thresholdsFor(location, globalThresholds)
-  return computeStage(value, th)
+  return computeStage(value, entryThresholds(entry, location, globalThresholds))
 }
 
 function staffNeededForTarget(entry, target) {
   const points = entry.points || 0
-  const staff = entry.staff || 0
+  // Staff free for the rest of the unit: those on a 1:1 are already committed.
+  const free = (entry.staff || 0) - oneToOneCount(entry)
   if (!points || target <= 0) return 0
-  return Math.max(0, Math.ceil(points / target - staff))
+  return Math.max(0, Math.ceil(points / target - free))
 }
 
 // How many additional staff would move this IP unit to YELLOW and to GREEN.
@@ -69,7 +123,7 @@ export function staffNeededForThresholds(entry, location, globalThresholds) {
   if (!entry || location?.type === 'ed') return null
 
   const stage = entryStage(entry, location, globalThresholds)
-  const th = thresholdsFor(location, globalThresholds)
+  const th = entryThresholds(entry, location, globalThresholds)
 
   return {
     stage,
@@ -81,9 +135,10 @@ export function staffNeededForThresholds(entry, location, globalThresholds) {
 export const ADULT_ACUITY_CRITERIA = [
   {
     group: 'Observation Status',
+    note: 'Score observation above the unit\'s routine level only. Checks every patient on the unit receives (for example, routine Q15) are not scored. Each patient on 1:1 is also entered on New Shift Entry, where it takes one staff member out of the count.',
     items: [
       { id: 'obs_1to1', label: 'Constant Observation (1:1)', points: 5 },
-      { id: 'obs_q15', label: 'Q15 Observation', points: 3 },
+      { id: 'obs_q15', label: 'Q15 Observation (above the unit\'s routine level)', points: 3 },
       { id: 'obs_los', label: 'Line-of-sight', points: 2 },
     ],
   },

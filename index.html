@@ -31,6 +31,30 @@
     window.addEventListener('pageshow', snapToTop);
   </script>
 
+  <script>
+    /* Motion boot: runs before first paint. Hidden starting states only
+       apply while html.motion-on is set; the failsafe removes it if
+       js/motion.js has not started within 4 seconds. */
+    (function () {
+      var h = document.documentElement;
+      try {
+        if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+        h.classList.add('motion-on');
+        if (sessionStorage.getItem('mg-veil')) {
+          sessionStorage.removeItem('mg-veil');
+          sessionStorage.setItem('mg-intro', '1');
+          h.classList.add('veil-enter');
+        } else if (!sessionStorage.getItem('mg-intro')) {
+          sessionStorage.setItem('mg-intro', '1');
+          h.classList.add('has-intro');
+        }
+        setTimeout(function () {
+          if (!window.__mgMotionReady) h.classList.remove('motion-on', 'has-intro', 'veil-enter');
+        }, 4000);
+      } catch (e) {}
+    })();
+  </script>
+
   <link rel="icon" href="images/tree-mark.svg" type="image/svg+xml">
 
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -38,8 +62,22 @@
   <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&family=Lato:wght@300;400;700&display=swap" rel="stylesheet">
 
   <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/motion.css">
 </head>
 <body>
+
+  <!-- Intro curtain: first visit per session only (see motion boot in <head>) -->
+  <div class="intro" aria-hidden="true">
+    <div class="intro-half intro-half--top"></div>
+    <div class="intro-half intro-half--bottom"></div>
+    <div class="intro-horizon"></div>
+    <svg class="intro-mark" viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg">
+      <circle cx="32" cy="32" r="26"/>
+      <text x="32" y="27" text-anchor="middle" font-family="Georgia, 'Times New Roman', serif" font-size="17" font-weight="bold" fill="#f3efe6">M</text>
+      <line x1="14" y1="31" x2="50" y2="31" stroke="#c9a868" stroke-width="0.7"/>
+      <text x="32" y="47" text-anchor="middle" font-family="Georgia, 'Times New Roman', serif" font-size="17" font-weight="bold" fill="#c9a454">G</text>
+    </svg>
+  </div>
 
   <header class="site-header">
     <nav class="nav">
@@ -64,7 +102,53 @@
 
     <!-- ===================== HERO ===================== -->
     <section class="hero" id="top">
-      <img src="images/roots-illustration.svg" alt="" class="hero-bg-tree">
+      <svg class="hero-bg-tree roots-svg" viewBox="0 0 900 620" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false">
+        <defs>
+          <radialGradient id="rb-glow" cx="50%" cy="46%" r="55%">
+            <stop offset="0%" stop-color="#e7c98a" stop-opacity="0.55"/>
+            <stop offset="45%" stop-color="#c9a868" stop-opacity="0.18"/>
+            <stop offset="100%" stop-color="#c9a868" stop-opacity="0"/>
+          </radialGradient>
+          <linearGradient id="rb-rootline" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#e7c98a" stop-opacity="0.95"/>
+            <stop offset="100%" stop-color="#c9a868" stop-opacity="0.08"/>
+          </linearGradient>
+          <linearGradient id="rb-trunkline" x1="0" y1="1" x2="0" y2="0">
+            <stop offset="0%" stop-color="#c9a868" stop-opacity="0.05"/>
+            <stop offset="100%" stop-color="#e7c98a" stop-opacity="0.85"/>
+          </linearGradient>
+        </defs>
+        <ellipse class="r-glow" cx="450" cy="312" rx="320" ry="320" fill="url(#rb-glow)"/>
+        <line class="r-horizon" x1="40" y1="312" x2="860" y2="312" stroke="#2b2e34" stroke-width="1.5"/>
+        <path class="r-trunk" d="M450 312 C450 270 444 230 450 188" stroke="url(#rb-trunkline)" stroke-width="5" stroke-linecap="round"/>
+        <path class="r-branch" d="M450 232 C430 222 416 206 414 184" stroke="url(#rb-trunkline)" stroke-width="2.4" stroke-linecap="round"/>
+        <path class="r-branch" d="M450 232 C470 222 484 206 486 184" stroke="url(#rb-trunkline)" stroke-width="2.4" stroke-linecap="round"/>
+        <path class="r-branch" d="M450 268 C436 260 426 248 424 232" stroke="url(#rb-trunkline)" stroke-width="2" stroke-linecap="round"/>
+        <path class="r-branch" d="M450 268 C464 260 474 248 476 232" stroke="url(#rb-trunkline)" stroke-width="2" stroke-linecap="round"/>
+        <ellipse class="r-canopy" cx="450" cy="176" rx="58" ry="54" fill="#0e0f12" stroke="#c9a868" stroke-opacity="0.35" stroke-width="1.4"/>
+        <g stroke="url(#rb-rootline)" stroke-width="2.2" stroke-linecap="round" opacity="0.85">
+          <path class="r-root" d="M450 312 C448 340 430 356 404 366 C384 374 366 372 344 388"/>
+          <path class="r-root" d="M450 312 C452 344 470 360 498 368 C520 374 538 372 560 390"/>
+          <path class="r-root" d="M450 312 C446 350 420 372 388 392 C366 406 352 410 326 430"/>
+          <path class="r-root" d="M450 312 C454 352 482 374 516 392 C540 404 556 410 584 428"/>
+          <path class="r-root" d="M450 312 C448 360 410 392 366 414 C338 428 318 436 286 460"/>
+          <path class="r-root" d="M450 312 C452 360 492 392 538 414 C566 428 588 436 620 460"/>
+          <path class="r-root" d="M450 312 C449 372 400 404 348 430 C312 448 286 456 250 482"/>
+          <path class="r-root" d="M450 312 C451 372 502 404 556 430 C592 448 618 456 654 482"/>
+          <path class="r-root" d="M450 312 C449 386 388 414 326 438"/>
+          <path class="r-root" d="M450 312 C451 386 514 414 576 438"/>
+        </g>
+        <g stroke="#c9a868" stroke-width="1" stroke-linecap="round" opacity="0.4">
+          <path class="r-hair" d="M404 366 C396 376 388 382 376 392"/>
+          <path class="r-hair" d="M498 368 C506 378 514 384 526 394"/>
+          <path class="r-hair" d="M388 392 C378 400 368 406 354 414"/>
+          <path class="r-hair" d="M516 392 C526 400 536 406 550 414"/>
+          <path class="r-hair" d="M366 414 C354 422 344 428 328 438"/>
+          <path class="r-hair" d="M538 414 C550 422 560 428 576 438"/>
+        </g>
+        <g class="r-extras" stroke="#c9a868" stroke-linecap="round"></g>
+        <g class="r-pulses"></g>
+      </svg>
       <!-- Autumn leaf accents -->
       <div class="autumn-leaves" aria-hidden="true">
         <svg viewBox="0 0 80 100" xmlns="http://www.w3.org/2000/svg"><path d="M40 5 C20 20 5 40 10 70 C15 90 35 95 40 95 C45 95 65 90 70 70 C75 40 60 20 40 5Z M40 5 L40 95 M40 30 C30 35 20 45 15 55 M40 30 C50 35 60 45 65 55" fill="#c97a2a" stroke="none"/></svg>
@@ -559,6 +643,7 @@
     </div>
   </div>
 
+  <script src="js/motion.js"></script>
   <script src="js/main.js"></script>
 </body>
 </html>

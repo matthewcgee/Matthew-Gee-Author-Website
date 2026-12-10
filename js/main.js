@@ -78,7 +78,7 @@ document.addEventListener('DOMContentLoaded', function () {
           });
         }
       }
-    }, 600);
+    }, 600 + (document.documentElement.classList.contains('has-intro') ? 2300 : 0));
 
     function stopVideo() {
       var video = document.getElementById('promoVideo');

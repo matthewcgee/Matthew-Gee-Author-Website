@@ -127,6 +127,12 @@ const ICON_PATHS = {
       <circle cx="20.5" cy="5" r="1.6" fill="currentColor" stroke="none" />
     </>
   ),
+  flow: (
+    <>
+      <path d="M3 15c3 0 3.5-6 6.5-6s3.5 6 6.5 6 3.5-7 5-7" />
+      <circle cx="21" cy="8" r="1.4" fill="currentColor" stroke="none" />
+    </>
+  ),
   route: (
     <>
       <circle cx="6" cy="19" r="2.4" />

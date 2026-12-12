@@ -11,7 +11,7 @@ answers, with a pointer to the section that has the detail.
 | Is a BAA needed with an Acuitas vendor? | No Acuitas-hosted service exists to sign one for. The database host must be covered by the organization's existing agreements, e.g. its Microsoft BAA for Azure (§2). |
 | Does it send data to an external model or prediction service? | No. Forecasts are statistical models computed in the browser from the organization's own data; no external service is called (§1). |
 | How are users provisioned and removed? | Through Entra ID group membership. Removing a person from the directory or group removes access at the next sign-in. Acuitas holds no separate accounts (§3). |
-| Is access role-based and least-privilege? | Yes. Six roles, enforced on the server; anyone without a mapped group is read-only (§3). |
+| Is access role-based and least-privilege? | Yes. Seven roles, enforced on the server; anyone without a mapped group is read-only (§3). |
 | Is there a risk analysis? | STRIDE threat model with controls and residual risk (§4). |
 | Contingency plan? | Backup through the database platform; paper downtime procedure (§7). |
 

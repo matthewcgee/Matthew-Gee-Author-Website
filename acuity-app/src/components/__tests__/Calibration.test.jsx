@@ -76,10 +76,11 @@ describe('7. the active calibration version is visible', () => {
     expect(html).toContain('Observation Status')
     expect(html).toContain('🔒 locked')
     expect(html).toContain('allowed 3.75–6.25')
-    // Only point values, zone cutoffs, responses and change control are inputs:
-    // 17 items + 3 sets × 2 cutoffs = 23 number inputs, 3 responses + 2 change-control fields.
+    // Only point values, zone cutoffs, responses, AcuiFlow thresholds and change
+    // control are inputs: 17 items + 3 sets × 2 cutoffs + 14 AcuiFlow thresholds
+    // = 37 number inputs, 3 responses + 2 change-control fields.
     const editor = html.slice(0, html.indexOf('Calibration history'))
-    expect((editor.match(/<input/g) || []).length).toBe(23)
+    expect((editor.match(/<input/g) || []).length).toBe(37)
     expect((editor.match(/<textarea/g) || []).length).toBe(5)
   })
 })

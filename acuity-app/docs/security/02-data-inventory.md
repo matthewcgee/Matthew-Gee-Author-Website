@@ -12,6 +12,7 @@ it refuses any other.
 | `locationCaps` | Census cap per unit | No | |
 | `safetyEvents` | Unit, date, shift, event type, severity | No | No patient identifiers |
 | `planLog` | Recommended staffing moves and their predicted effect | No | |
+| `acuiflow` | AcuiFlow™ shared document: unit census and admission times (counts), today's program (time, group type, lead by role label, status, backup activity), zone assignments by role label, anonymous floor checks (expire after 4 hours), requests for a hand by role label | No | The service refuses any other field; no names, rooms or diagnoses |
 | `opPatients` | AcuiPath case: case label, population (adult/adolescent), six dimension scores, needs, program, urgency | **Yes (de-identified label)** | Label is a case number; the form instructs "No names or MRNs" |
 | `opDischarges` | Case label, unit, discharge date, follow-up scheduled/completed dates | **Yes (dates)** | |
 | `opAssessments` | PHQ-9 / GAD-7 item scores and dates per case | **Yes** | |
@@ -34,7 +35,7 @@ bundle.
 ## Classification recommendation
 
 - **Inpatient board** (`entries`, `deployments`, `locationCaps`, `safetyEvents`,
-  `planLog`, `appState`): confidential operational data. It holds no
+  `planLog`, `appState`, `acuiflow`): confidential operational data. It holds no
   patient-level information.
 - **Outpatient modules** (`opPatients`, `opDischarges`, `opAssessments`,
   `opOutcomes`, `iopIntakes`): these hold health information per case,

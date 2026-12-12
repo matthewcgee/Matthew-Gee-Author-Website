@@ -21,7 +21,7 @@
 
 ## Roles
 
-Directory groups (or Entra app roles) map to six roles in `ACUITAS_ROLE_MAP`. A
+Directory groups (or Entra app roles) map to seven roles in `ACUITAS_ROLE_MAP`. A
 person in several mapped groups gets the most capable role. A signed-in person
 in none of them gets **Viewer**, which is read-only.
 
@@ -32,6 +32,7 @@ in none of them gets **Viewer**, which is read-only.
 | Charge nurse | Logs shifts, deployments and safety events |
 | Outpatient clinician | AcuiPath and AcuiStep screening, discharge follow-up, PHQ-9 / GAD-7 |
 | Quality & finance | Outcomes, cost rates, audit log (read-mostly) |
+| Unit staff | Staff deployed to a unit: AcuiFlow™ floor checks and requests for a hand; read-only boards |
 | Viewer | Read-only boards and reports |
 
 ## Server-side permissions
@@ -41,28 +42,34 @@ database. R = read, C = create, U = update, D = delete. The matrix below is
 generated from the running rules (`api/src/core/rules.js`), which are tested
 role by role against an independently written expectation.
 
-| Collection | Admin | Supv | Charge | OP clin. | Q&F | Viewer |
-|---|---|---|---|---|---|---|
-| `appState` | RCUD | R | R | R | R | R |
-| `entries` | RCUD | RCUD | RCU | R | R | R |
-| `deployments` | RCUD | RCUD | RCU | R | R | R |
-| `safetyEvents` | RCUD | RCUD | RCU | R | R | R |
-| `locationCaps` | RCUD | RCUD | RCUD | R | R | R |
-| `planLog` | RCUD | RC | — | — | R | — |
-| `opPatients` | RCUD | R | — | RCUD | R | — |
-| `iopIntakes` | RCUD | R | — | RCUD | R | — |
-| `opProviders` | RCUD | R | — | R | R | — |
-| `opDischarges` | RCUD | R | — | RCUD | R | — |
-| `opAssessments` | RCUD | — | — | RCUD | R | — |
-| `opOutcomes` | RCUD | R | — | RCUD | R | — |
-| `auditLog` | RC | C | C | C | RC | C |
-| `appConfig/acuiCalibration` | RCU | R | R | R | R | R |
-| `appConfig/costRates` | RCUD | R | R | R | RCUD | R |
-| `appConfig/censusPrefill` | RCUD | RCUD | R | R | R | R |
-| `appConfig/(other settings)` | RCUD | R | R | R | R | R |
+| Collection | Admin | Supv | Charge | OP clin. | Q&F | Unit staff | Viewer |
+|---|---|---|---|---|---|---|---|
+| `appState` | RCUD | R | R | R | R | R | R |
+| `entries` | RCUD | RCUD | RCU | R | R | R | R |
+| `deployments` | RCUD | RCUD | RCU | R | R | R | R |
+| `safetyEvents` | RCUD | RCUD | RCU | R | R | R | R |
+| `locationCaps` | RCUD | RCUD | RCUD | R | R | R | R |
+| `planLog` | RCUD | RC | — | — | R | — | — |
+| `acuiflow` | RCUD | RCU | RCU | R | R | RCU | R |
+| `opPatients` | RCUD | R | — | RCUD | R | — | — |
+| `iopIntakes` | RCUD | R | — | RCUD | R | — | — |
+| `opProviders` | RCUD | R | — | R | R | — | — |
+| `opDischarges` | RCUD | R | — | RCUD | R | — | — |
+| `opAssessments` | RCUD | — | — | RCUD | R | — | — |
+| `opOutcomes` | RCUD | R | — | RCUD | R | — | — |
+| `auditLog` | RC | C | C | C | RC | C | C |
+| `appConfig/acuiCalibration` | RCU | R | R | R | R | R | R |
+| `appConfig/costRates` | RCUD | R | R | R | RCUD | R | R |
+| `appConfig/censusPrefill` | RCUD | RCUD | R | R | R | R | R |
+| `appConfig/(other settings)` | RCUD | R | R | R | R | R | R |
 
 Additional rules, also enforced on the server:
 
+- **AcuiFlow™.** A record holds only the shared document as text. The service
+  parses it and refuses any field that is not part of AcuiFlow (for example a
+  patient name, room, diagnosis or attendance), so patient information can't be
+  stored there even by calling the API directly. AcuiFlow thresholds are part of
+  the AcuiCalc™ calibration and are checked with it.
 - **Audit entries.**
   - An entry can only be created, never updated or deleted, by anyone,
     administrators included.

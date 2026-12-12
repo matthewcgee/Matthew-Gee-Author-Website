@@ -13,6 +13,7 @@ import {
   versionLabel,
   zoneBands,
 } from '../lib/calibration.js'
+import { FLOW_THRESHOLDS, FLOW_THRESHOLD_SPEC, flowThresholds } from '../lib/acuiflow.js'
 
 const fmtDate = (at) => (at ? new Date(at).toLocaleString() : '—')
 
@@ -45,8 +46,16 @@ function draftFrom(cal) {
     points: Object.fromEntries(Object.entries(cal.points).map(([k, v]) => [k, String(v)])),
     zones: Object.fromEntries(ZONE_SET_IDS.map((s) => [s, { greenMax: String(cal.zones[s].greenMax), yellowMax: String(cal.zones[s].yellowMax) }])),
     responses: { ...cal.responses },
+    flow: Object.fromEntries(Object.entries(flowThresholds(cal.flow)).map(([k, v]) => [k, String(v)])),
   }
 }
+
+// AcuiFlow™ thresholds, grouped the way the status engine reads them.
+const FLOW_GROUPS = [
+  { title: 'Program', keys: ['programWindowMin', 'programGapYellow', 'programGapRed', 'openStretchMin'] },
+  { title: 'Admissions and census', keys: ['admissionsWindowHours', 'admissionsYellow', 'admissionsRed', 'censusYellowPct', 'censusRedPct'] },
+  { title: 'Floor, staff and the unit', keys: ['floorWindowMin', 'floorTenseYellow', 'floorEscalatingRed', 'helpWindowMin', 'yellowSignalsForRed'] },
+]
 
 const bandText = (b) => {
   if (b.max === Infinity) return `above ${b.min}`
@@ -77,6 +86,7 @@ export default function CalibrationPanel({ state, onPropose, onReset }) {
   const setPoint = (id, v) => setDraft((d) => ({ ...d, points: { ...d.points, [id]: v } }))
   const setZone = (set, k, v) => setDraft((d) => ({ ...d, zones: { ...d.zones, [set]: { ...d.zones[set], [k]: v } } }))
   const setResponse = (stage, v) => setDraft((d) => ({ ...d, responses: { ...d.responses, [stage]: v } }))
+  const setFlow = (k, v) => setDraft((d) => ({ ...d, flow: { ...d.flow, [k]: v } }))
 
   const finish = (result) => {
     if (!result?.ok) {
@@ -187,6 +197,31 @@ export default function CalibrationPanel({ state, onPropose, onReset }) {
           ))}
         </div>
 
+        <div style={{ fontWeight: 700, fontSize: 13.5, margin: '18px 0 4px' }}>AcuiFlow™ thresholds</div>
+        <div style={{ fontSize: 11.5, color: theme.sub, marginBottom: 8 }}>
+          When a unit's day turns YELLOW or RED in AcuiFlow. Any RED signal, or the set number of YELLOW signals together,
+          makes a unit RED. Floor checks always expire after 4 hours; that guardrail is not a setting.
+        </div>
+        <div style={grid(3)}>
+          {FLOW_GROUPS.map((g) => (
+            <div key={g.title} style={{ border: `1px solid ${theme.border}`, borderRadius: 10, padding: 12 }}>
+              <div style={{ fontWeight: 700, fontSize: 12.5, marginBottom: 6 }}>{g.title}</div>
+              {g.keys.map((k) => {
+                const spec = FLOW_THRESHOLD_SPEC[k]
+                return (
+                  <div key={k} style={{ display: 'grid', gridTemplateColumns: '1fr 72px', gap: 8, alignItems: 'center', padding: '3px 0' }}>
+                    <div style={{ fontSize: 12, lineHeight: 1.35 }}>
+                      {spec.label}
+                      <div style={{ fontSize: 10.5, color: theme.sub }}>{spec.unit} · default {FLOW_THRESHOLDS[k]} · {spec.min}–{spec.max}</div>
+                    </div>
+                    <input type="number" step="1" min={spec.min} max={spec.max} aria-label={`AcuiFlow: ${spec.label}`} value={draft.flow[k]} onChange={(e) => setFlow(k, e.target.value)} />
+                  </div>
+                )
+              })}
+            </div>
+          ))}
+        </div>
+
         <div style={{ fontWeight: 700, fontSize: 13.5, margin: '18px 0 8px' }}>Change control</div>
         <div style={grid(2)}>
           <Field label="Reason for this change" hint="Required. Written to the audit log.">
@@ -226,6 +261,7 @@ export default function CalibrationPanel({ state, onPropose, onReset }) {
                 <div><b>Zones:</b> {ZONE_SET_IDS.map((s) => `${ZONE_SETS[s].label} GREEN ≤ ${v.zones[s].greenMax}, YELLOW ≤ ${v.zones[s].yellowMax}`).join(' · ')}</div>
                 <div><b>Points:</b> {LOCKED_CORE.flatMap((g) => g.items).map((i) => `${i.label} ${v.points[i.id]}`).join(' · ')}</div>
                 <div><b>Responses:</b> {ZONE_STAGES.map((s) => `${s}: ${v.responses[s]}`).join(' · ')}</div>
+                <div><b>AcuiFlow:</b> {Object.entries(flowThresholds(v.flow)).map(([k, x]) => `${FLOW_THRESHOLD_SPEC[k].label} ${x}`).join(' · ')}{v.flow ? '' : ' (shipped)'}</div>
               </div>
             </details>
           ))}

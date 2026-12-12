@@ -21,13 +21,14 @@
 // sides always agree on a person's role.
 
 // Same order and defaults as src/lib/roles.js (a test checks they match).
-export const ROLE_ORDER = ['admin', 'supervisor', 'charge', 'screener', 'analyst', 'viewer']
+export const ROLE_ORDER = ['admin', 'supervisor', 'charge', 'screener', 'analyst', 'staff', 'viewer']
 export const DEFAULT_ROLE_MAP = {
   'acuitas-admin': 'admin',
   'acuitas-supervisor': 'supervisor',
   'acuitas-charge': 'charge',
   'acuitas-screener': 'screener',
   'acuitas-analyst': 'analyst',
+  'acuitas-staff': 'staff',
   'acuitas-viewer': 'viewer',
 }
 

@@ -21,10 +21,11 @@ export const ROLES = {
   charge: { id: 'charge', label: 'Charge nurse', blurb: 'Logs shifts, deployments and safety events for their units.' },
   screener: { id: 'screener', label: 'Outpatient clinician', blurb: 'AcuiPath and AcuiStep IOP screening, discharge follow-up, PHQ-9/GAD-7 and outcomes.' },
   analyst: { id: 'analyst', label: 'Quality & finance', blurb: 'Outcomes, cost and ROI, scenarios and the audit log. Read-mostly.' },
+  staff: { id: 'staff', label: 'Unit staff', blurb: 'Staff deployed to a unit: AcuiFlow for their unit, plus read-only boards.' },
   viewer: { id: 'viewer', label: 'Viewer', blurb: 'Read-only access to the boards and reports.' },
 }
 
-export const ROLE_ORDER = ['admin', 'supervisor', 'charge', 'screener', 'analyst', 'viewer']
+export const ROLE_ORDER = ['admin', 'supervisor', 'charge', 'screener', 'analyst', 'staff', 'viewer']
 
 export const PERMISSIONS = {
   view: 'See boards, forecasts and reports',
@@ -47,17 +48,22 @@ export const PERMISSIONS = {
   settings: 'Change settings and locations',
   calibrate: 'Change the AcuiCalc™ calibration (point values, zones and zone responses)',
   'audit-view': 'See and verify the audit log',
+  'flow-view': 'See AcuiFlow™ unit flow',
+  'flow-staff': 'Use the AcuiFlow™ staff view: floor checks and asking for a hand',
+  'flow-charge': 'Run a unit in AcuiFlow™: census, admissions, program and zones',
+  'flow-lead': 'Take AcuiFlow™ asks as a house supervisor or leader',
 }
 
 const ALL = Object.keys(PERMISSIONS)
 
 const MATRIX = {
   admin: ALL,
-  supervisor: ['view', 'enter-shift', 'deploy', 'calc', 'plan-record', 'scenario', 'outcomes-view', 'safety-log', 'remove-records', 'op-view', 'import'],
-  charge: ['view', 'enter-shift', 'deploy', 'calc', 'safety-log'],
+  supervisor: ['view', 'enter-shift', 'deploy', 'calc', 'plan-record', 'scenario', 'outcomes-view', 'safety-log', 'remove-records', 'op-view', 'import', 'flow-view', 'flow-charge', 'flow-lead'],
+  charge: ['view', 'enter-shift', 'deploy', 'calc', 'safety-log', 'flow-view', 'flow-staff', 'flow-charge'],
   screener: ['view', 'op-view', 'op-screen', 'discharge', 'mbc', 'op-outcomes'],
-  analyst: ['view', 'scenario', 'outcomes-view', 'cost-edit', 'op-view', 'audit-view'],
-  viewer: ['view'],
+  analyst: ['view', 'scenario', 'outcomes-view', 'cost-edit', 'op-view', 'audit-view', 'flow-view'],
+  staff: ['view', 'flow-view', 'flow-staff'],
+  viewer: ['view', 'flow-view'],
 }
 
 export function permissionsFor(role) {
@@ -74,6 +80,7 @@ export const TAB_PERMISSION = {
   command: 'view',
   outcomes: 'outcomes-view',
   capacity: 'view',
+  acuiflow: 'flow-view',
   levelofcare: 'op-view',
   acuistep: 'op-view',
   entry: 'enter-shift',
@@ -99,6 +106,7 @@ export const DEFAULT_ROLE_MAP = {
   'acuitas-charge': 'charge',
   'acuitas-screener': 'screener',
   'acuitas-analyst': 'analyst',
+  'acuitas-staff': 'staff',
   'acuitas-viewer': 'viewer',
 }
 

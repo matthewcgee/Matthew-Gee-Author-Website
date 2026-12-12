@@ -29,6 +29,7 @@ import {
   zoneSetFor,
 } from './model.js'
 import { can } from './roles.js'
+import { FLOW_THRESHOLDS, FLOW_THRESHOLD_SPEC, flowThresholds, validateFlowThresholds } from './acuiflow.js'
 
 export const INSTRUMENT_NAME = 'AcuiCalc™'
 
@@ -105,7 +106,9 @@ export const SHIPPED_RESPONSES = deepFreeze({
 
 /* ---------------------------------------------------------------- versions */
 
-const CALIBRATION_FIELDS = ['points', 'zones', 'responses']
+// `flow` holds the AcuiFlow™ status thresholds, governed the same way.
+const CALIBRATION_FIELDS = ['points', 'zones', 'responses', 'flow']
+export const FLOW_KEYS = Object.freeze(Object.keys(FLOW_THRESHOLDS))
 
 function makeVersion(version, values, meta) {
   return {
@@ -113,6 +116,7 @@ function makeVersion(version, values, meta) {
     points: clone(values.points),
     zones: clone(values.zones),
     responses: clone(values.responses),
+    flow: clone(values.flow || FLOW_THRESHOLDS),
     kind: meta.kind,
     reason: meta.reason || '',
     reviewers: meta.reviewers || [],
@@ -123,7 +127,7 @@ function makeVersion(version, values, meta) {
 }
 
 export function shippedValues() {
-  return { points: clone(SHIPPED_POINTS), zones: clone(SHIPPED_ZONES), responses: clone(SHIPPED_RESPONSES) }
+  return { points: clone(SHIPPED_POINTS), zones: clone(SHIPPED_ZONES), responses: clone(SHIPPED_RESPONSES), flow: clone(FLOW_THRESHOLDS) }
 }
 
 /**
@@ -314,7 +318,7 @@ export function validateEditableFields(draft) {
     if (!CALIBRATION_FIELDS.includes(key)) {
       errors.push(
         `The ${INSTRUMENT_NAME} core is locked: "${key}" can't be edited. The domains and score-level ` +
-        'descriptions are fixed; only point values, zone cutoffs and zone responses can change.'
+        'descriptions are fixed; only point values, zone cutoffs, zone responses and AcuiFlow thresholds can change.'
       )
     }
   }
@@ -337,7 +341,9 @@ function cleanValues(draft, base) {
   }
   const responses = {}
   for (const s of ZONE_STAGES) responses[s] = String(draft.responses?.[s] ?? base.responses[s]).trim()
-  return { points, zones, responses }
+  const flow = {}
+  for (const k of FLOW_KEYS) flow[k] = toNumber(draft.flow?.[k] ?? base.flow?.[k] ?? FLOW_THRESHOLDS[k])
+  return { points, zones, responses, flow }
 }
 
 /** Field-by-field list of what differs between two calibrations. */
@@ -356,10 +362,16 @@ export function diffCalibrations(a, b) {
   for (const s of ZONE_STAGES) {
     if (a.responses[s] !== b.responses[s]) changes.push({ field: `responses.${s}`, label: `${s} response`, from: a.responses[s], to: b.responses[s] })
   }
+  // Versions saved before AcuiFlow read as its shipped thresholds.
+  const fa = flowThresholds(a.flow)
+  const fb = flowThresholds(b.flow)
+  for (const k of FLOW_KEYS) {
+    if (fa[k] !== fb[k]) changes.push({ field: `flow.${k}`, label: `AcuiFlow: ${FLOW_THRESHOLD_SPEC[k].label}`, from: fa[k], to: fb[k] })
+  }
   return changes
 }
 
-const valuesOf = (cal) => ({ points: clone(cal.points), zones: clone(cal.zones), responses: clone(cal.responses) })
+const valuesOf = (cal) => ({ points: clone(cal.points), zones: clone(cal.zones), responses: clone(cal.responses), flow: flowThresholds(cal.flow) })
 
 function commit(state, values, kind, { actor, role, reason, reviewers, at = Date.now() }) {
   const current = activeCalibration(state)
@@ -404,6 +416,7 @@ export function proposeCalibration(state, draft, meta) {
   unknown(draft?.points, LOCKED_ITEM_IDS, (k) => `"${k}" is not an ${INSTRUMENT_NAME} item. Items can't be added, removed or renamed; only point values can change.`)
   unknown(draft?.zones, ZONE_SET_IDS, (k) => `"${k}" is not a zone set. Zones apply system-wide; a single unit can't have its own.`)
   unknown(draft?.responses, ZONE_STAGES, (k) => `"${k}" is not a zone. Responses are set for GREEN, YELLOW and RED.`)
+  unknown(draft?.flow, FLOW_KEYS, (k) => `"${k}" is not an AcuiFlow threshold.`)
   if (errors.length) return { ok: false, errors: [...validateChangeControl(meta), ...errors] }
   // Report every problem at once: who may change it, why, and the values.
   const values = cleanValues(draft || {}, activeCalibration(state))
@@ -412,6 +425,7 @@ export function proposeCalibration(state, draft, meta) {
     ...validatePoints(values.points),
     ...validateZones(values.zones),
     ...validateResponses(values.responses),
+    ...validateFlowThresholds(values.flow),
   )
   if (errors.length) return { ok: false, errors }
   return commit(state, values, 'update', meta)
@@ -425,6 +439,11 @@ export function resetCalibration(state, meta) {
 }
 
 /* ------------------------------------------------------- applying it */
+
+/** AcuiFlow™ thresholds from a calibration version (shipped values before AcuiFlow existed). */
+export function calibratedFlowThresholds(cal) {
+  return flowThresholds(cal?.flow)
+}
 
 /** Scoring criteria with the calibration's point values on the locked core. */
 export function calibratedCriteria(cal) {

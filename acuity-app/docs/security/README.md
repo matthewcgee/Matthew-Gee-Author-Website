@@ -36,7 +36,7 @@ open.
   The browser talks only to the site it was loaded from. A Content Security
   Policy enforces this (`connect-src 'self'`).
 - **Identity:** single sign-on through Microsoft Entra ID. The app stores no
-  passwords. Directory groups map to six Acuitas roles, and anyone without a
+  passwords. Directory groups map to seven Acuitas roles, and anyone without a
   mapped group gets read-only access.
 - **Enforcement:** every read and write is checked on the server against the
   caller's role. The checks are tested role by role.

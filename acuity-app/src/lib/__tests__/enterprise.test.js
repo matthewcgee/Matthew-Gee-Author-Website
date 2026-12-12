@@ -27,7 +27,8 @@ describe('roles and permissions', () => {
   })
 
   it('treats an unknown role as a viewer', () => {
-    expect([...permissionsFor('mystery')]).toEqual(['view'])
+    expect([...permissionsFor('mystery')]).toEqual([...permissionsFor('viewer')])
+    expect([...permissionsFor('viewer')]).toEqual(['view', 'flow-view'])
     expect(ROLE_ORDER.every((r) => ROLES[r])).toBe(true)
   })
 })

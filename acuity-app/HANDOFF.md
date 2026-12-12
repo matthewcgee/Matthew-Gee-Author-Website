@@ -257,7 +257,7 @@ ample; a single small PostgreSQL or SQL Server instance covers a service line.
 |---|---|---|
 | **Database** | **Google Cloud Firestore**, Native mode, one project owned by the organization, US region | It is what the app is built and tested on. Changes appear on every screen in real time. |
 | **Sign-in** | **Firebase Authentication, upgraded to Identity Platform**, connected to your existing single sign-on (Microsoft Entra ID, Okta, or any OIDC / SAML provider) | People sign in with their normal hospital account; no new passwords. The Identity Platform upgrade is what enables SSO providers. |
-| **Access control** | The included `firestore.rules`, deployed as-is | Enforces the six Acuitas roles on the server, for every read and write; makes the audit log append-only. |
+| **Access control** | The included `firestore.rules`, deployed as-is | Enforces the seven Acuitas roles on the server, for every read and write; makes the audit log append-only. |
 | **Roles** | The included `deploy/set-role.mjs` | Assigns each person's role (one at a time or from a CSV). |
 | **Backups** | Firestore point-in-time recovery plus scheduled daily backups | Lets you restore if data is entered wrongly or deleted. |
 
@@ -419,6 +419,7 @@ A signed-in user with no mapped role gets **Viewer** — never more.
 | Charge nurse | Shift entries, deployments, AcuiCalc™, safety events |
 | Outpatient clinician | AcuiPath screening, AcuiStep IOP intake, discharge follow-up, PHQ-9 / GAD-7, outpatient outcomes |
 | Quality & finance | Outcomes, calibration, cost rates, scenarios, audit log (read-mostly) |
+| Unit staff | Staff deployed to a unit: the AcuiFlow™ staff view (zone, next groups, anonymous floor check, ask for a hand) and read-only boards |
 | Viewer | Read-only boards and reports |
 
 The full matrix lives in `src/lib/roles.js` and is shown in the app under Settings → People & access.
@@ -732,6 +733,60 @@ than claiming global optimality.
 
 ---
 
+### AcuiFlow™ — keeping the unit's day flowing
+
+AcuiFlow keeps each inpatient unit's day flowing and tells leaders how to help.
+It is operational only and is not a record; clinical documentation stays in Epic.
+
+**Three views of one shared document per hospital** (`src/components/AcuiFlow.jsx`):
+
+| View | Who | What they do |
+|---|---|---|
+| Staff | Unit staff deployed to a unit (`staff` role), or the staff view opened from Staff Deployments | See their zone and the next groups, send an anonymous floor check (Calm, Tense, Escalating), ask for a hand, and see "Help on the way" when a leader takes it |
+| Charge nurse | `charge` | Census, admissions (a count with a time), today's program (each group's time, lead by role, status, and a backup activity when it can't run), zone assignments by role |
+| Leader | House supervisor and Administrator (`supervisor`, `admin`); Viewers and Quality & finance read it | Every unit's status, the reasons, and the asks they can take |
+
+**Deployment hook.** Logging a deployment in Staff Deployments offers "Open
+AcuiFlow for them", which opens the staff view for that unit and role label. A
+person signed in with the `staff` role lands on the unit they were deployed to
+today (matched on the name in today's deployment log).
+
+**How a unit's status is set** (`src/lib/acuiflow.js`, `assessUnit`). Each signal
+is YELLOW or RED. Any RED signal, or four YELLOW signals together, makes the unit
+RED; one or more YELLOW makes it YELLOW.
+
+| Signal | YELLOW | RED |
+|---|---|---|
+| Program gap in the next 2 hours | 1 group not running | 2 or more |
+| Group later today with no lead | Any | — |
+| Open stretch with nothing planned | 60 minutes or more | — |
+| Admissions in the last 8 hours | 3 or more | 5 or more |
+| Census | 90% of capacity | At capacity |
+| Anonymous floor checks, last hour | 2 "tense" | Any "escalating" |
+| Zone with nobody assigned | Any | — |
+| Staff asked for a hand, last 30 minutes | Any | — |
+| Acuitas acuity (today's AcuiCalc™ / AcuiScale™ zone) | YELLOW | RED |
+
+The Acuitas signal comes from today's latest shift entry for the unit; its
+staffing lever (staff needed to return to GREEN) becomes a leader ask.
+
+**Calibration.** Every threshold above is part of the governed AcuiCalc™
+calibration (Settings → AcuiCalc™ calibration → AcuiFlow™ thresholds):
+Administrator only, with a reason and reviewers, versioned and audited, and
+checked again by the data service. Versions saved before AcuiFlow read as its
+shipped thresholds.
+
+**Guardrails (do not change).** No field for patient names, rooms, diagnoses,
+events, discharge status or attendance. Every value is chosen from a list or is
+a count; people are named only by role label. The app drops any other field
+when it reads the document, and the data service and Firestore rules refuse
+it. Floor checks are anonymous and expire after 4 hours. Zone assignments and
+the program clear each day.
+
+**Storage.** `src/lib/acuiflowStore.js`: in local mode the browser; with a shared
+backend, one record in the `acuiflow` collection, synced live. Each change reads
+the latest document, applies one action and writes it back.
+
 ### AcuiStep™ — IOP screening and intake
 
 `src/lib/iop.js` screens a referral to an intensive outpatient program in four
@@ -895,6 +950,7 @@ src/lib/backend/index.js
 | `opPatients`, `opProviders` | AcuiPath caseload and provider panel |
 | `opDischarges`, `opAssessments`, `opOutcomes` | Discharge bridge, PHQ-9/GAD-7 scores, placement outcomes |
 | `iopIntakes` | AcuiStep IOP intakes: screening answers, verdict, track, task progress and status |
+| `acuiflow` | AcuiFlow™: one shared document per hospital (`acuiflow_v1`) holding unit counts, today's program, zone assignments by role label, anonymous floor checks and requests for a hand. No patient information; the data service refuses any other field |
 | `auditLog` | Hash-chained audit entries (append-only under the rules) |
 | `appConfig/{key}` | Shared settings: `acuiCalibration` (versioned AcuiCalc™ calibration), `opPrograms`, `apThresholds`, `apTier1Triggers`, `costRates`, `censusPrefill`, `fhirLocationMap`, `iopTracks` |
 

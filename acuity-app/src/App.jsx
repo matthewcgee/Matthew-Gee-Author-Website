@@ -21,6 +21,10 @@ import ErrorBoundary from './components/ErrorBoundary.jsx'
 import CommandCenter from './components/CommandCenter.jsx'
 import LevelOfCare from './components/LevelOfCare.jsx'
 import AcuiStep from './components/AcuiStep.jsx'
+import AcuiFlow from './components/AcuiFlow.jsx'
+import { DEFAULT_CONFIG as FLOW_DEFAULTS, demoFlowState, emptyFlowState } from './lib/acuiflow.js'
+import { appFlowStorage, FLOW_STORAGE_KEY } from './lib/acuiflowStore.js'
+import { deploymentFor, flowRoleFor, flowUnits, uaiByUnit } from './lib/acuiflowApp.js'
 import Outcomes from './components/Outcomes.jsx'
 import CapacitySafety from './components/CapacitySafety.jsx'
 import { AccessPanel, AuditLogPanel, FhirImport } from './components/Governance.jsx'
@@ -28,7 +32,7 @@ import CalibrationPanel from './components/CalibrationPanel.jsx'
 import DowntimeKit from './components/DowntimeKit.jsx'
 import CutoffEvidence from './components/CutoffEvidence.jsx'
 import {
-  activeCalibration, calibrationByVersion, calibrationState, calibratedThresholds, locationChanges,
+  activeCalibration, calibrationByVersion, calibrationState, calibratedFlowThresholds, calibratedThresholds, locationChanges,
   orgScopedLocation, proposeCalibration, resetCalibration, stampEntry, withLegacyStamps,
 } from './lib/calibration.js'
 import { IdentityPicker, SignInScreen } from './components/IdentityGate.jsx'
@@ -47,6 +51,7 @@ const TABS = [
   { id: 'command', label: 'Command Center', icon: 'trendUp' },
   { id: 'outcomes', label: 'Outcomes & ROI', icon: 'loop' },
   { id: 'capacity', label: 'Capacity & Safety', icon: 'bed' },
+  { id: 'acuiflow', label: 'AcuiFlow™', icon: 'flow' },
   { id: 'levelofcare', label: 'AcuiPath™', icon: 'route' },
   { id: 'acuistep', label: 'AcuiStep™ IOP', icon: 'steps' },
   { id: 'entry', label: 'New Shift Entry', icon: 'plusCircle' },
@@ -76,6 +81,8 @@ export default function App() {
   const [caps, setCaps] = useState(() => (LOCAL_MODE ? readStorage(KEYS.caps, {}) : {}))
   const [tab, setTab] = useState('status')
   const [iopFocus, setIopFocus] = useState(null)
+  // Set when a deployment is logged: open AcuiFlow's staff view for that person.
+  const [flowFocus, setFlowFocus] = useState(null)
   const [toast, setToast] = useState('')
   const [showIntro, setShowIntro] = useState(false)
   const [settingsUnlocked, setSettingsUnlocked] = useState(() => sessionStorage.getItem('bhai:settingsUnlocked') === 'true')
@@ -103,6 +110,8 @@ export default function App() {
   const orgLocations = useMemo(() => (locations ? locations.map(orgScopedLocation) : locations), [locations])
   // Scores saved before calibration existed are read as v1, never re-scored.
   const scoredEntries = useMemo(() => withLegacyStamps(entries, locations, baselineCalibration), [entries, locations, baselineCalibration])
+  // AcuiFlow™ reads its thresholds from the same governed calibration.
+  const flowConfig = useMemo(() => ({ ...FLOW_DEFAULTS, thresholds: calibratedFlowThresholds(calibration) }), [calibration])
   const op = useOutpatientData()
   const iop = useIopData()
 
@@ -714,6 +723,40 @@ export default function App() {
             {activeTab === 'capacity' && (
               <CapacitySafety locations={orgLocations} entries={scoredEntries} thresholds={scoringThresholds} caps={caps} role={role} />
             )}
+            {activeTab === 'acuiflow' && (() => {
+              const view = flowRoleFor(role)
+              // Staff see the unit they were deployed to today; a deployment just
+              // logged here opens the staff view for that person.
+              const placed = role === 'staff' ? deploymentFor(identity, deployments) : null
+              const focus = flowFocus || placed
+              const focused = !!flowFocus && (can(role, 'flow-charge') || can(role, 'flow-lead'))
+              // The demonstration build lets an Administrator preview all three views.
+              const demoSwitch = LOCAL_MODE && role === 'admin' && !focused
+              return (
+                <>
+                  {focused && (
+                    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 10, flexWrap: 'wrap', marginBottom: 12, padding: '9px 12px', borderRadius: 10, background: theme.accentSoft, fontSize: 12.5 }}>
+                      <span>Staff view for the {flowFocus.staffLabel} just deployed. Hand this screen over, or have them open AcuiFlow when they sign in.</span>
+                      <button type="button" className="btn-press" onClick={() => setFlowFocus(null)} style={{ fontSize: 12, fontWeight: 700, color: theme.accent, background: '#fff', border: `1px solid ${theme.accent}`, borderRadius: 8, padding: '5px 10px', cursor: 'pointer' }}>Back to my view</button>
+                    </div>
+                  )}
+                  <AcuiFlow
+                    key={focused ? `focus-${flowFocus.unitId}-${flowFocus.staffLabel}` : view.role}
+                    units={flowUnits(orgLocations, caps)}
+                    role={demoSwitch ? undefined : focused ? 'staff' : view.role}
+                    readOnly={view.readOnly}
+                    unitId={focus?.unitId}
+                    staffLabel={focus?.staffLabel || 'Float tech'}
+                    leaderLabel={ROLES[role]?.label || 'House supervisor'}
+                    uaiByUnit={uaiByUnit(orgLocations, scoredEntries, scoringThresholds)}
+                    config={flowConfig}
+                    storage={appFlowStorage()}
+                    storageKey={FLOW_STORAGE_KEY}
+                    showRoleSwitcher={demoSwitch}
+                  />
+                </>
+              )
+            })()}
             {activeTab === 'levelofcare' && <LevelOfCare role={role} locations={locations} identity={identity} onOpenAcuiStep={(id) => { setIopFocus(id); setTab('acuistep') }} />}
             {activeTab === 'acuistep' && <AcuiStep key={iopFocus || 'acuistep'} role={role} identity={identity} focusId={iopFocus} />}
             {activeTab === 'entry' && (
@@ -739,6 +782,10 @@ export default function App() {
                 onAdd={(dep) => {
                   addDeployment(dep)
                   setToast('Deployment logged')
+                }}
+                onOpenFlow={(dep) => {
+                  setFlowFocus({ unitId: dep.toLocId, staffLabel: dep.role || 'Float staff' })
+                  setTab('acuiflow')
                 }}
                 onRemove={can(role, 'remove-records') ? (id) => {
                   removeDeployment(id)
@@ -820,6 +867,7 @@ export default function App() {
                   await safetyApi.replace([])
                   await clearOutpatientData(op)
                   await clearIopData(iop)
+                  await appFlowStorage().set(FLOW_STORAGE_KEY, JSON.stringify(emptyFlowState()))
                   setToast('All data cleared')
                 }}
                 localMode={LOCAL_MODE}
@@ -834,6 +882,7 @@ export default function App() {
                   await safetyApi.replace(sample.safetyEvents)
                   await loadOutpatientSample(op)
                   await loadIopSample(iop)
+                  await appFlowStorage().set(FLOW_STORAGE_KEY, JSON.stringify(demoFlowState(flowUnits(sample.locations, sample.caps), Date.now(), flowConfig)))
                   setToast('Sample data loaded')
                 }}
                 getExportData={() => ({

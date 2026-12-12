@@ -20,7 +20,7 @@ service cloud.firestore {
     function signedIn() { return request.auth != null; }
     function role() { return request.auth.token.acuitasRole; }
     function hasRole(roles) { return signedIn() && role() in roles; }
-    function anyRole() { return hasRole(['admin', 'supervisor', 'charge', 'screener', 'analyst', 'viewer']); }
+    function anyRole() { return hasRole(['admin', 'supervisor', 'charge', 'screener', 'analyst', 'staff', 'viewer']); }
 
     // Locations and thresholds (shared settings document).
     match /appState/{docId} {
@@ -45,6 +45,17 @@ service cloud.firestore {
     }
 
     // Outcome loop: recorded deployment plans.
+    // AcuiFlow: one shared document per hospital, holding only its text value.
+    // Unit staff write floor checks and requests for a hand to it.
+    match /acuiflow/{id} {
+      allow read: if anyRole();
+      allow create, update: if hasRole(['admin', 'supervisor', 'charge', 'staff'])
+        && request.resource.data.keys().hasOnly(['value'])
+        && request.resource.data.value is string
+        && request.resource.data.value.size() < 200000;
+      allow delete: if hasRole(['admin']);
+    }
+
     match /planLog/{id} {
       allow read: if hasRole(['admin', 'supervisor', 'analyst']);
       allow create: if hasRole(['admin', 'supervisor']);

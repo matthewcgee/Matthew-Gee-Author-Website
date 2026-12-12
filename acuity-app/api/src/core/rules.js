@@ -5,8 +5,9 @@
 // server, before the database is touched. Anything not listed is closed.
 
 import { appendedVersionProblem, versionProblems } from './acuicalc.js'
+import { flowDocProblem } from './acuiflow.js'
 
-export const ALL_ROLES = ['admin', 'supervisor', 'charge', 'screener', 'analyst', 'viewer']
+export const ALL_ROLES = ['admin', 'supervisor', 'charge', 'screener', 'analyst', 'staff', 'viewer']
 const OP_READERS = ['admin', 'supervisor', 'screener', 'analyst']
 
 const board = { read: ALL_ROLES, create: ['admin', 'supervisor', 'charge'], update: ['admin', 'supervisor', 'charge'], delete: ['admin', 'supervisor'] }
@@ -25,6 +26,9 @@ export const COLLECTION_RULES = {
   opDischarges: { read: OP_READERS, create: ['admin', 'screener'], update: ['admin', 'screener'], delete: ['admin', 'screener'] },
   opAssessments: { read: ['admin', 'screener', 'analyst'], create: ['admin', 'screener'], update: ['admin', 'screener'], delete: ['admin', 'screener'] },
   opOutcomes: { read: OP_READERS, create: ['admin', 'screener'], update: ['admin', 'screener'], delete: ['admin', 'screener'] },
+  // AcuiFlow™: one shared document per hospital. Unit staff write their floor
+  // checks and requests for a hand to it; viewers and analysts read it.
+  acuiflow: { read: ALL_ROLES, create: ['admin', 'supervisor', 'charge', 'staff'], update: ['admin', 'supervisor', 'charge', 'staff'], delete: ['admin'] },
   // Append-only: nobody, administrators included, may edit or delete.
   auditLog: { read: ['admin', 'analyst'], create: ALL_ROLES, update: [], delete: [] },
   appConfig: null, // per document, below
@@ -70,6 +74,10 @@ export function canonical(v) {
  * Returns null when allowed, or a reason string.
  */
 export function contentRule({ principal, collection, id, before, after }) {
+  if (collection === 'acuiflow' && after) {
+    const problem = flowDocProblem(after)
+    if (problem) return problem
+  }
   if (collection === 'auditLog') {
     if (before) return 'Audit entries are append-only.'
     if (!after || after.actor !== principal.name) return 'An audit entry must name the signed-in user as its actor.'

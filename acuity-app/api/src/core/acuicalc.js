@@ -7,6 +7,8 @@
 //
 // Same values as src/lib/calibration.js (a test checks they match).
 
+import { flowThresholdProblems } from './acuiflow.js'
+
 export const WEIGHT_LIMIT_PCT = 0.25
 export const MIN_REASON_LENGTH = 10
 export const MAX_RESPONSE_LENGTH = 200
@@ -49,6 +51,9 @@ export function versionProblems(v) {
     const r = responses[s]
     if (typeof r !== 'string' || !r.trim() || r.length > MAX_RESPONSE_LENGTH) out.push(`The ${s} zone response is missing or too long.`)
   }
+  // AcuiFlow™ thresholds travel with the calibration (versions saved before
+  // AcuiFlow have none and read as its shipped values).
+  out.push(...flowThresholdProblems(v.flow))
   return out
 }
 

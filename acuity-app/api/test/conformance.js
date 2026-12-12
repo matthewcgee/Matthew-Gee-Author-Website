@@ -53,6 +53,23 @@ export function conformance(label, makeRepo) {
       expect((await viewer('GET', `/api/data/entries/${id}`)).status).toBe(404)
     })
 
+    it('lets unit staff use AcuiFlow and refuses patient fields in it', async () => {
+      const staff = as('staff')
+      const doc = { v: 1, day: '2026-12-12', updatedAt: 1, units: { maple: { census: 12, admissions: [1], groups: [{ id: 'g1', time: '11:00', type: 'Art', lead: 'BHT', status: 'planned', backup: null }], zones: { Dayroom: 'BHT' }, checks: [{ at: 1, level: 'calm' }], requests: [], taken: {} } } }
+      expect((await staff('PUT', '/api/data/acuiflow/acuiflow_v1', { data: { value: JSON.stringify(doc) } })).status).toBe(200)
+      expect((await viewer('GET', '/api/data/acuiflow/acuiflow_v1')).status).toBe(200)
+      // Viewers read AcuiFlow but do not write to it.
+      expect((await viewer('PUT', '/api/data/acuiflow/acuiflow_v1', { data: { value: JSON.stringify(doc) } })).status).toBe(403)
+      // No patient information, even through the API.
+      const withName = { ...doc, units: { maple: { ...doc.units.maple, groups: [{ ...doc.units.maple.groups[0], attendance: ['A. Patient'] }] } } }
+      const r = await charge('PUT', '/api/data/acuiflow/acuiflow_v1', { data: { value: JSON.stringify(withName) } })
+      expect(r.status).toBe(403)
+      expect(r.body.error).toMatch(/no patient information: "attendance"/)
+      expect((await charge('PUT', '/api/data/acuiflow/acuiflow_v1', { data: { value: '{}', patientName: 'x' } })).status).toBe(403)
+      // Unit staff have no other write access.
+      expect((await staff('PUT', `/api/data/entries/${uniq('e')}`, { data: { points: 1 } })).status).toBe(403)
+    })
+
     it('keeps concurrent AcuiCalc pushes from overwriting each other', async () => {
       const id = uniq('ed')
       await charge('PUT', `/api/data/entries/${id}`, { data: { id, points: 0 } })

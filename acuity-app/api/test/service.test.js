@@ -64,6 +64,36 @@ describe('who is calling', () => {
   })
 })
 
+describe('server and app agree on AcuiFlow™', () => {
+  it('uses the same thresholds and ranges', async () => {
+    const client = await import('../../src/lib/acuiflow.js')
+    const server = await import('../src/core/acuiflow.js')
+    expect(server.FLOW_THRESHOLDS).toEqual(client.FLOW_THRESHOLDS)
+    for (const [k, spec] of Object.entries(client.FLOW_THRESHOLD_SPEC)) expect(server.FLOW_LIMITS[k]).toEqual([spec.min, spec.max])
+    expect(Object.keys(server.FLOW_LIMITS).sort()).toEqual(Object.keys(client.FLOW_THRESHOLD_SPEC).sort())
+  })
+
+  it('accepts every field the app writes, and the app writes no other', async () => {
+    const client = await import('../../src/lib/acuiflow.js')
+    const server = await import('../src/core/acuiflow.js')
+    const doc = client.demoFlowState(client.DEMO_UNITS, Date.now())
+    const u = Object.values(doc.units)[0]
+    expect(Object.keys(doc).sort()).toEqual([...server.FLOW_DOC_FIELDS].sort())
+    expect(Object.keys(u).sort()).toEqual([...server.FLOW_UNIT_FIELDS].sort())
+    expect(Object.keys(u.groups[0]).sort()).toEqual([...server.FLOW_GROUP_FIELDS].sort())
+    expect(server.flowDocProblem({ value: JSON.stringify(doc) })).toBe(null)
+  })
+
+  it('validates AcuiFlow thresholds in a calibration version', async () => {
+    const client = await import('../../src/lib/acuiflow.js')
+    const v = { ...clientCal.activeCalibration(clientCal.calibrationState(null)) }
+    expect(serverCal.versionProblems(v)).toEqual([])
+    expect(serverCal.versionProblems({ ...v, flow: { ...client.FLOW_THRESHOLDS, admissionsYellow: 9, admissionsRed: 5 } }).join(' ')).toMatch(/admissionsYellow must be below admissionsRed/)
+    const { flow, ...legacy } = v
+    expect(serverCal.versionProblems(legacy)).toEqual([])
+  })
+})
+
 describe('server and app agree on the AcuiCalc™ rules', () => {
   it('uses the same shipped points, limit, zone sets and minimum reason length', () => {
     expect(serverCal.SHIPPED_POINTS).toEqual(clientCal.SHIPPED_POINTS)

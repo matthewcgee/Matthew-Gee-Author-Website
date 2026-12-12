@@ -22,8 +22,10 @@ function locName(locations, id) {
   return l ? l.name : (id ? '—' : 'Float pool / off-unit')
 }
 
-export default function Deployments({ locations, deployments, onAdd, onRemove }) {
+export default function Deployments({ locations, deployments, onAdd, onRemove, onOpenFlow }) {
   const [form, setForm] = useState(emptyForm)
+  // The deployment just logged, so AcuiFlow™ can be opened for that person.
+  const [justLogged, setJustLogged] = useState(null)
 
   const set = (key) => (e) => setForm((f) => ({ ...f, [key]: e.target.value }))
 
@@ -47,6 +49,7 @@ export default function Deployments({ locations, deployments, onAdd, onRemove })
       createdAt: Date.now(),
     }
     onAdd(deployment)
+    setJustLogged(deployment)
     setForm((f) => emptyForm())
   }
 
@@ -129,6 +132,17 @@ export default function Deployments({ locations, deployments, onAdd, onRemove })
             <Button type="submit">Log Deployment</Button>
           </div>
         </form>
+        {justLogged && onOpenFlow && (
+          <div role="status" style={{ marginTop: 14, padding: '10px 12px', borderRadius: 10, background: theme.accentSoft, display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 10, flexWrap: 'wrap' }}>
+            <span style={{ fontSize: 13 }}>
+              <b>{justLogged.staffName}</b> deployed to <b>{locName(locations, justLogged.toLocId)}</b>. AcuiFlow™ shows them their zone, the next groups and how to ask for a hand.
+            </span>
+            <span style={{ display: 'flex', gap: 8 }}>
+              <Button onClick={() => onOpenFlow(justLogged)}>Open AcuiFlow for them</Button>
+              <Button variant="ghost" onClick={() => setJustLogged(null)}>Dismiss</Button>
+            </span>
+          </div>
+        )}
       </Card>
 
       <Card title="Deployment Log" sub={`${sorted.length} record${sorted.length === 1 ? '' : 's'}`}>

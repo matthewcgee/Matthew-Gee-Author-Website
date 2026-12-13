@@ -296,7 +296,7 @@ export default function Reports({ locations, entries, deployments, thresholds, o
                   animationDuration={700}
                 >
                   {stageDistribution.map((entry) => (
-                    <Cell key={entry.name} fill={entry.color} stroke="none" />
+                    <Cell key={entry.name} fill={entry.color} stroke="none" aria-label={`${entry.name}: ${entry.value}`} />
                   ))}
                 </Pie>
                 <Tooltip contentStyle={{ background: theme.panelAlt, border: `1px solid ${theme.border}`, borderRadius: 8 }} />
@@ -464,7 +464,7 @@ export default function Reports({ locations, entries, deployments, thresholds, o
                         </div>
                       </td>
                       <td style={{ padding: '6px 8px' }}>
-                        <Button variant="danger" onClick={() => onDeleteEntry(e.id)}>Remove</Button>
+                        {onDeleteEntry && <Button variant="danger" onClick={() => onDeleteEntry(e.id)}>Remove</Button>}
                       </td>
                     </tr>
                   )

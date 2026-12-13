@@ -152,3 +152,11 @@ input:focus, select:focus, textarea:focus {
     overflow-x: auto;
   }
 }
+
+/* AcuiFlow™ program rows: stack the lead and status under the time on narrow screens. */
+@media (max-width: 760px) {
+  .flow-group { grid-template-columns: 70px minmax(0, 1fr) 24px !important; }
+  .flow-group > select, .flow-group > [role='radiogroup'] { grid-column: 1 / -1; }
+  .flow-group > button { grid-column: 3; grid-row: 1; }
+  .flow-backup { margin-left: 0 !important; }
+}

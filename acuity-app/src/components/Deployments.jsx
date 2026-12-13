@@ -1,6 +1,7 @@
 import React, { useState } from 'react'
 import { Card, Field, Button, theme } from './ui.jsx'
 import { uid, today } from '../lib/storage.js'
+import { DEPLOYMENT_SOURCES } from '../lib/cost.js'
 import AcuitasLogo from './AcuitasLogo.jsx'
 
 const emptyForm = () => ({
@@ -11,6 +12,7 @@ const emptyForm = () => ({
   fromLocId: '',
   toLocId: '',
   hours: '',
+  source: '',
   reason: '',
   notes: '',
 })
@@ -20,8 +22,10 @@ function locName(locations, id) {
   return l ? l.name : (id ? '—' : 'Float pool / off-unit')
 }
 
-export default function Deployments({ locations, deployments, onAdd, onRemove }) {
+export default function Deployments({ locations, deployments, onAdd, onRemove, onOpenFlow }) {
   const [form, setForm] = useState(emptyForm)
+  // The deployment just logged, so AcuiFlow™ can be opened for that person.
+  const [justLogged, setJustLogged] = useState(null)
 
   const set = (key) => (e) => setForm((f) => ({ ...f, [key]: e.target.value }))
 
@@ -37,11 +41,15 @@ export default function Deployments({ locations, deployments, onAdd, onRemove })
       fromLocId: form.fromLocId || null,
       toLocId: form.toLocId,
       hours: form.hours === '' ? null : Number(form.hours),
+      // Where the staff member came from, for cost reporting. Reassignment is
+      // implied by a "from" unit; otherwise float pool unless set.
+      source: form.fromLocId ? 'internal' : (form.source || 'float'),
       reason: form.reason,
       notes: form.notes,
       createdAt: Date.now(),
     }
     onAdd(deployment)
+    setJustLogged(deployment)
     setForm((f) => emptyForm())
   }
 
@@ -103,6 +111,14 @@ export default function Deployments({ locations, deployments, onAdd, onRemove })
             <Field label="Hours" hint="Optional">
               <input type="number" min="0" step="0.5" value={form.hours} onChange={set('hours')} />
             </Field>
+            <Field label="Source" hint="For cost reporting">
+              <select value={form.fromLocId ? 'internal' : form.source} onChange={set('source')} disabled={!!form.fromLocId}>
+                <option value="">Float pool</option>
+                <option value="overtime">{DEPLOYMENT_SOURCES.overtime}</option>
+                <option value="agency">{DEPLOYMENT_SOURCES.agency}</option>
+                {form.fromLocId && <option value="internal">{DEPLOYMENT_SOURCES.internal}</option>}
+              </select>
+            </Field>
             <Field label="Reason" hint="Optional">
               <input type="text" value={form.reason} onChange={set('reason')} placeholder="e.g. acuity surge, census cap" />
             </Field>
@@ -116,6 +132,17 @@ export default function Deployments({ locations, deployments, onAdd, onRemove })
             <Button type="submit">Log Deployment</Button>
           </div>
         </form>
+        {justLogged && onOpenFlow && (
+          <div role="status" style={{ marginTop: 14, padding: '10px 12px', borderRadius: 10, background: theme.accentSoft, display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 10, flexWrap: 'wrap' }}>
+            <span style={{ fontSize: 13 }}>
+              <b>{justLogged.staffName}</b> deployed to <b>{locName(locations, justLogged.toLocId)}</b>. AcuiFlow™ shows them their zone, the next groups and how to ask for a hand.
+            </span>
+            <span style={{ display: 'flex', gap: 8 }}>
+              <Button onClick={() => onOpenFlow(justLogged)}>Open AcuiFlow for them</Button>
+              <Button variant="ghost" onClick={() => setJustLogged(null)}>Dismiss</Button>
+            </span>
+          </div>
+        )}
       </Card>
 
       <Card title="Deployment Log" sub={`${sorted.length} record${sorted.length === 1 ? '' : 's'}`}>
@@ -149,7 +176,7 @@ export default function Deployments({ locations, deployments, onAdd, onRemove })
                     <td style={{ padding: '6px 8px' }}>{d.hours ?? '—'}</td>
                     <td style={{ padding: '6px 8px' }}>{d.reason || '—'}</td>
                     <td style={{ padding: '6px 8px' }}>
-                      <Button variant="danger" onClick={() => remove(d.id)}>Remove</Button>
+                      {onRemove && <Button variant="danger" onClick={() => remove(d.id)}>Remove</Button>}
                     </td>
                   </tr>
                 ))}

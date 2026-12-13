@@ -8,37 +8,70 @@ const SCENES = [
   {
     logo: true,
     eyebrow: 'Welcome to',
-    title: 'Behavioral Health Acuity Dashboard',
-    body: 'One index. Every unit. Every region. Real-time acuity that tells the story your teams are living — every single shift.',
+    title: 'Behavioral health acuity you can see coming',
+    body: 'One platform, from the inpatient floor to the outpatient clinic. Acuitas turns the data you already collect into decisions you can act on, and shows its reasoning for every one.',
   },
   {
-    icon: 'shield',
+    icon: 'pulse',
     eyebrow: 'Built From the Frontlines',
-    title: 'Designed by the people who live it',
-    body: "This dashboard was born from real shifts — the surges, the short-staffed nights, the 2 a.m. calls. It turns that lived experience into a tool that protects patients and staff alike.",
+    title: 'Nurses feel a hard shift coming',
+    body: "Nurses read a unit's rhythm, its tension and its ebb and flow, long before any number can show it. Acuitas was born from real shifts — the surges, the short-staffed nights, the 2 a.m. calls — to put evidence behind what nurses already sense.",
+    dur: 7000,
+  },
+  {
+    icon: 'alert',
+    eyebrow: 'The Cycle',
+    title: 'When a shift looks unsafe, people pull back',
+    body: 'Staff who can see a brutal shift coming, with no help in sight, brace for trouble. Fear, frustration and real risk turn into call-outs and intermittent leave. The unit runs short, care slips, and the next shift looks even worse.',
+    dur: 7000,
+  },
+  {
+    icon: 'target',
+    eyebrow: 'Breaking the Cycle',
+    title: 'See it early. Staff it before it starts.',
+    body: 'Acuitas sees the hard shift coming up to three days out and lays out the staffing plan before anyone walks in. When people can see that help is already on the way, the shift they dreaded becomes one they can manage.',
+    dur: 7000,
   },
   {
     icon: 'barChart',
-    eyebrow: 'Real-Time Clarity',
-    title: 'Acuity, Census, and Staffing — Unified',
-    body: 'Census, behavioral health points, and staffing combine into a single Acuity Index, so risk is visible before it becomes a crisis.',
+    eyebrow: 'AcuiScale™',
+    title: 'Acuity, census and staffing — one index',
+    body: 'Behavioral health points and staffing combine into AcuiScale, read against nursing-driven census caps, so every unit\'s risk is visible at a glance.',
   },
   {
-    icon: 'building',
-    eyebrow: 'Census Caps Meet Acuity',
-    title: 'Capacity decisions, never a guess',
-    body: 'Nursing-driven census caps are cross-referenced against acuity in real time — so leaders know exactly when a unit is approaching its limit.',
+    icon: 'trendUp',
+    eyebrow: 'Predictive Command Center',
+    title: 'See the surge before it lands',
+    body: 'Every unit is forecast six shifts ahead with a measured chance of RED, and an exact staffing plan says who to move, from where, and what it buys. A what-if planner tests bed closures and surges before they happen.',
   },
   {
-    icon: 'users',
-    eyebrow: 'Every Deployment, Tracked',
-    title: 'Staffing decisions become budget-ready data',
-    body: 'See exactly who was deployed, where, and when. Offsetting acuity surges becomes a documented, defensible part of your reporting.',
+    icon: 'bed',
+    eyebrow: 'Capacity & Safety',
+    title: 'Beds, boarding and safety — ahead of time',
+    body: 'ED boarding demand is set against the beds the region will have open, and the units where the next assault or staff injury is most likely are named before the shift starts.',
+  },
+  {
+    icon: 'route',
+    eyebrow: 'AcuiPath™ Outpatient',
+    title: 'The right location, the right physician',
+    body: 'A two-tier screen places simple referrals and escalates complex ones. Discharges are bridged into care against the 7-day follow-up window, and PHQ-9 and GAD-7 flag who needs a fresh look.',
+  },
+  {
+    icon: 'loop',
+    eyebrow: 'Closed Loop',
+    title: 'Every recommendation is checked against what happened',
+    body: 'Acuitas scores its own advice: whether plans were followed and worked, whether forecasts were calibrated, and what it saved — in dollars your finance team can check.',
+  },
+  {
+    icon: 'lock',
+    eyebrow: 'Built to Be Trusted',
+    title: 'Private by design, accountable by default',
+    body: 'No vendor AI and no patient data in transit, with nothing that needs a name or MRN. Role-based access and a tamper-evident audit log record who did what, and when.',
   },
   {
     icon: 'grid',
     eyebrow: 'The Vision',
-    title: 'One dashboard. Every region. Better care.',
+    title: 'One platform. Every unit. Better care.',
     body: "This is more than a tool — it's a commitment to safer units, supported staff, and patients who get the care they deserve.",
     cta: true,
   },
@@ -51,7 +84,7 @@ export default function IntroVideo({ onClose }) {
   useEffect(() => {
     if (paused) return
     if (scene >= SCENES.length - 1) return
-    const t = setTimeout(() => setScene((s) => s + 1), SCENE_DURATION)
+    const t = setTimeout(() => setScene((s) => s + 1), SCENES[scene].dur || SCENE_DURATION)
     return () => clearTimeout(t)
   }, [scene, paused])
 
@@ -119,7 +152,7 @@ export default function IntroVideo({ onClose }) {
                   height: '100%',
                   background: '#ffffff',
                   width: i < scene ? '100%' : i > scene ? '0%' : undefined,
-                  animation: i === scene && !paused ? `barfill ${SCENE_DURATION}ms linear forwards` : undefined,
+                  animation: i === scene && !paused ? `barfill ${SCENES[i].dur || SCENE_DURATION}ms linear forwards` : undefined,
                 }}
               />
             </div>

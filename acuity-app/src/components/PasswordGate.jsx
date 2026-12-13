@@ -153,15 +153,6 @@ export default function PasswordGate({ onSuccess }) {
           </button>
         </form>
       </div>
-
-      <div style={{
-        marginTop: 28,
-        fontSize: 11,
-        color: 'rgba(255,255,255,0.22)',
-        textAlign: 'center',
-      }}>
-        Patent Pending &mdash; &copy; Matthew C. Gee
-      </div>
     </div>
   )
 }

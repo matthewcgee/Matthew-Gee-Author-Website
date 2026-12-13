@@ -67,8 +67,10 @@ Additional rules, also enforced on the server:
 
 - **AcuiFlow™.** A record holds only the shared document as text. The service
   parses it and refuses any field that is not part of AcuiFlow (for example a
-  patient name, room, diagnosis or attendance), so patient information can't be
-  stored there even by calling the API directly. AcuiFlow thresholds are part of
+  patient name, room, diagnosis or attendance), so there is no place for patient
+  information, even when the API is called directly. The service does not read
+  the text inside allowed fields, such as a request reason; the app offers only
+  set lists there (see the threat model, section 4). AcuiFlow thresholds are part of
   the AcuiCalc™ calibration and are checked with it.
 - **Audit entries.**
   - An entry can only be created, never updated or deleted, by anyone,

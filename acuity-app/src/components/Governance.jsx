@@ -29,7 +29,7 @@ const MODE_TEXT = {
   },
 }
 
-const MATRIX_PERMS = ['view', 'enter-shift', 'deploy', 'plan-record', 'scenario', 'outcomes-view', 'cost-edit', 'safety-log', 'op-screen', 'op-manage', 'discharge', 'mbc', 'import', 'settings', 'audit-view']
+const MATRIX_PERMS = ['view', 'enter-shift', 'deploy', 'plan-record', 'scenario', 'outcomes-view', 'cost-edit', 'safety-log', 'flow-view', 'flow-staff', 'flow-charge', 'flow-lead', 'op-screen', 'op-manage', 'discharge', 'mbc', 'import', 'settings', 'audit-view']
 
 export function AccessPanel({ identity, authMode, onSwitch }) {
   const [draft, setDraft] = useState({ name: identity?.name || '', role: identity?.role || 'viewer' })

@@ -37,7 +37,8 @@ document.addEventListener('DOMContentLoaded', function () {
     });
   }
 
-  // Pick modal by date: special modals for Sept 11 and Election Day, otherwise standard TGWS.
+  // Special modals open by themselves on Sept 11 and Election Day. The rest of the
+  // year this is The God Who Sees trailer, opened from its button in the Books section.
   var now = new Date();
   var isSept11    = (now.getMonth() === 8  && now.getDate() === 11); // Sep 11
   var isElection  = (now.getMonth() === 10 && now.getDate() === 3);  // Nov 3
@@ -59,7 +60,7 @@ document.addEventListener('DOMContentLoaded', function () {
       }, 300);
     }
 
-    window.setTimeout(function () {
+    function openModal() {
       modal.hidden = false;
       requestAnimationFrame(function () {
         modal.classList.add('is-visible');
@@ -69,6 +70,11 @@ document.addEventListener('DOMContentLoaded', function () {
       var video = document.getElementById('promoVideo');
       var unmuteBtn = document.getElementById('unmuteBtn');
       if (video) {
+        if (modalId === 'announcementModal') {
+          // Opened by a click, so sound is allowed.
+          video.muted = false;
+          if (unmuteBtn) unmuteBtn.classList.add('is-hidden');
+        }
         video.play().catch(function () {});
         if (unmuteBtn) {
           unmuteBtn.addEventListener('click', function () {
@@ -78,7 +84,17 @@ document.addEventListener('DOMContentLoaded', function () {
           });
         }
       }
-    }, 600 + (document.documentElement.classList.contains('has-intro') ? 2300 : 0));
+    }
+
+    var trailerBtn = document.getElementById('tgwsTrailerBtn');
+    if (trailerBtn && modalId !== 'announcementModal') trailerBtn.remove();
+    if (modalId === 'announcementModal') {
+      if (trailerBtn) trailerBtn.addEventListener('click', openModal);
+    } else if (document.documentElement.classList.contains('has-intro')) {
+      document.addEventListener('mg:intro-end', function () { window.setTimeout(openModal, 1400); }, { once: true });
+    } else {
+      window.setTimeout(openModal, 600);
+    }
 
     function stopVideo() {
       var video = document.getElementById('promoVideo');

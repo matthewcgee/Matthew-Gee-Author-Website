@@ -31,84 +31,123 @@ html.veil-leave::after { opacity: 0; animation: veilIn 0.38s var(--ease-in-out) 
 @keyframes veilOut { to { opacity: 0; visibility: hidden; } }
 @keyframes veilIn  { to { opacity: 1; } }
 
-/* ---------- Intro curtain (first visit per session) ---------- */
-.intro { display: none; }
+/* ---------- Trailer opener (js/opener.js) ---------- */
+.intro { display: none; outline: none; }
 
-html.has-intro .intro {
+html.has-intro,
+html.intro-open { overflow: hidden; }
+
+html.has-intro .intro,
+html.intro-open .intro {
   display: block;
   position: fixed;
   inset: 0;
   z-index: 4000;
-  pointer-events: none;
-  animation: introGone 0.01s linear 2.45s forwards;
 }
-@keyframes introGone { to { visibility: hidden; } }
+.intro.is-leaving { pointer-events: none; }
 
 .intro-half {
   position: absolute;
   left: 0;
   right: 0;
   height: 50.5%;
-  background: #0c0b09;
-  will-change: transform;
+  background: #020a14;
 }
-.intro-half--top {
-  top: 0;
-  background: radial-gradient(ellipse at 50% 100%, rgba(201, 140, 50, 0.16), transparent 60%), #0c0b09;
-  animation: introUp 1s var(--ease-in-out) 1.45s forwards;
-}
-.intro-half--bottom {
-  bottom: 0;
-  background: radial-gradient(ellipse at 50% 0%, rgba(201, 140, 50, 0.16), transparent 60%), #0c0b09;
-  animation: introDown 1s var(--ease-in-out) 1.45s forwards;
-}
-@keyframes introUp   { to { transform: translateY(-101%); } }
-@keyframes introDown { to { transform: translateY(101%); } }
+.intro-half--top { top: 0; }
+.intro-half--bottom { bottom: 0; }
+.intro.is-leaving .intro-half { transition: transform 0.9s var(--ease-in-out) 0.2s; }
+.intro.is-leaving .intro-half--top { transform: translateY(-101%); }
+.intro.is-leaving .intro-half--bottom { transform: translateY(101%); }
 
-.intro-horizon {
+.intro-stage {
   position: absolute;
-  top: 50%;
-  left: 0;
-  right: 0;
-  height: 1px;
-  background: linear-gradient(90deg, transparent, var(--color-gold-bright, #e8c070), transparent);
-  box-shadow: 0 0 18px 2px var(--gold-glow);
-  transform: scaleX(0);
-  animation: introLine 0.8s var(--ease-out) 0.75s forwards, introFade 0.5s ease 1.5s forwards;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 28px;
+  padding: env(safe-area-inset-top) 0 env(safe-area-inset-bottom);
 }
-@keyframes introLine { to { transform: scaleX(1); } }
-@keyframes introFade { to { opacity: 0; } }
+.intro.is-leaving .intro-stage,
+.intro.is-leaving .intro-bar { opacity: 0; transition: opacity 0.35s ease; }
 
-.intro-mark {
+.intro-frame { position: relative; width: 100%; }
+.intro-video {
+  display: block;
+  width: 100%;
+  max-height: 100vh;
+  max-height: 100svh;
+  aspect-ratio: 16 / 9;
+  object-fit: contain;
+}
+
+.intro-play {
+  display: none;
   position: absolute;
   top: 50%;
   left: 50%;
-  width: 118px;
-  height: 118px;
-  margin: -59px 0 0 -59px;
-  animation: introMarkOut 0.6s var(--ease-in-out) 1.25s forwards;
+  width: 84px;
+  height: 84px;
+  margin: -42px 0 0 -42px;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  border: 1px solid var(--color-gold);
+  background: rgba(2, 10, 20, 0.8);
+  color: var(--color-gold-bright);
+  cursor: pointer;
 }
-.intro-mark circle {
-  fill: none;
-  stroke: #c9a454;
-  stroke-width: 0.8;
-  stroke-dasharray: 165;
-  stroke-dashoffset: 165;
-  transform: rotate(-90deg);
-  transform-origin: 32px 32px;
-  animation: introDraw 1s var(--ease-out) 0.05s forwards;
+.intro.needs-play .intro-play { display: flex; }
+
+.intro-controls { display: flex; gap: 14px; }
+.intro-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  min-height: 48px;
+  padding: 0 22px;
+  border: 1px solid rgba(201, 164, 84, 0.55);
+  border-radius: 2px;
+  background: rgba(2, 10, 20, 0.72);
+  color: var(--color-gold-bright);
+  font-family: var(--font-body);
+  font-size: 0.8rem;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background 0.2s ease, color 0.2s ease;
 }
-.intro-mark text { opacity: 0; animation: introLetter 0.6s var(--ease-out) forwards; }
-.intro-mark text:nth-of-type(1) { animation-delay: 0.35s; }
-.intro-mark text:nth-of-type(2) { animation-delay: 0.5s; }
-.intro-mark line {
-  stroke-dasharray: 36;
-  stroke-dashoffset: 36;
-  animation: introDraw 0.6s var(--ease-out) 0.45s forwards;
+.intro-btn:hover { background: rgba(201, 164, 84, 0.22); }
+.intro-btn--enter { background: var(--color-gold); color: #0c0b09; }
+.intro-btn--enter:hover { background: var(--color-gold-bright); }
+.intro-btn:focus-visible,
+.intro-play:focus-visible { outline: 2px solid var(--color-cream); outline-offset: 3px; }
+.intro-btn .snd-on, .intro-btn.is-on .snd-off { display: none; }
+.intro-btn.is-on .snd-on { display: inline; }
+
+.intro-bar {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 2px;
+  background: var(--color-gold);
+  transform: scaleX(0);
+  transform-origin: 0 50%;
 }
-@keyframes introDraw   { to { stroke-dashoffset: 0; } }
-@keyframes introLetter { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: none; } }
-@keyframes introMarkOut { to { opacity: 0; transform: scale(1.35); filter: blur(4px); } }
+
+/* Wide screens: the film fills the window and the controls sit on top of it. */
+@media (min-aspect-ratio: 4/3) {
+  .intro-controls {
+    position: absolute;
+    right: max(28px, env(safe-area-inset-right));
+    bottom: max(28px, env(safe-area-inset-bottom));
+  }
+}
 
 /* ---------- Scroll progress ---------- */
 .scroll-progress {
@@ -778,7 +817,11 @@ html.motion-on .contact-section .eyebrow[data-reveal]::before { display: none; }
 
 /* ---------- Reduced motion: hand everything back ---------- */
 @media (prefers-reduced-motion: reduce) {
-  .intro, .scroll-cue, .hero-fx, .cursor-glow, .cursor-ring, .cursor-dot { display: none !important; }
+  .scroll-cue, .hero-fx, .cursor-glow, .cursor-ring, .cursor-dot { display: none !important; }
   html.veil-enter::after, html.veil-leave::after { display: none; }
   *, *::before, *::after { animation-duration: 0.001ms !important; animation-iteration-count: 1 !important; }
 }
+
+/* The speaking card waits off to the right before it slides in; without
+   this it makes the whole page wider than the screen on phones. */
+#speaking { overflow-x: clip; }

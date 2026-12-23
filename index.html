@@ -50,6 +50,7 @@
         }
         setTimeout(function () {
           if (!window.__mgMotionReady) h.classList.remove('motion-on', 'has-intro', 'veil-enter');
+          if (!window.__mgOpenerReady) h.classList.remove('has-intro');
         }, 4000);
       } catch (e) {}
     })();
@@ -66,17 +67,33 @@
 </head>
 <body>
 
-  <!-- Intro curtain: first visit per session only (see motion boot in <head>) -->
-  <div class="intro" aria-hidden="true">
+  <!-- Trailer opener: first visit per session (see motion boot in <head>), or any [data-open-trailer] button -->
+  <div class="intro" id="intro" tabindex="-1" role="dialog" aria-modal="true" aria-label="What the Scan Couldn't See — book trailer">
     <div class="intro-half intro-half--top"></div>
     <div class="intro-half intro-half--bottom"></div>
-    <div class="intro-horizon"></div>
-    <svg class="intro-mark" viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg">
-      <circle cx="32" cy="32" r="26"/>
-      <text x="32" y="27" text-anchor="middle" font-family="Georgia, 'Times New Roman', serif" font-size="17" font-weight="bold" fill="#f3efe6">M</text>
-      <line x1="14" y1="31" x2="50" y2="31" stroke="#c9a868" stroke-width="0.7"/>
-      <text x="32" y="47" text-anchor="middle" font-family="Georgia, 'Times New Roman', serif" font-size="17" font-weight="bold" fill="#c9a454">G</text>
-    </svg>
+    <div class="intro-stage">
+      <div class="intro-frame">
+        <video id="introVideo" class="intro-video" playsinline muted preload="none"
+          poster="images/what-the-scan-couldnt-see-poster.jpg"
+          data-src="videos/what-the-scan-couldnt-see-trailer.mp4"
+          data-src-small="videos/what-the-scan-couldnt-see-trailer-720.mp4"></video>
+        <button type="button" class="intro-play" id="introPlay" aria-label="Play the trailer">
+          <svg viewBox="0 0 24 24" width="30" height="30" aria-hidden="true"><path d="M7 4.5v15l12.5-7.5z" fill="currentColor"/></svg>
+        </button>
+      </div>
+      <div class="intro-controls">
+        <button type="button" class="intro-btn" id="introSound" aria-pressed="false">
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+            <path d="M11 5L6 9H2v6h4l5 4V5z" fill="currentColor" stroke="none"/>
+            <path class="snd-off" d="M22 9l-6 6M16 9l6 6"/>
+            <path class="snd-on" d="M15.5 9a4 4 0 0 1 0 6M18.5 6.5a8 8 0 0 1 0 11"/>
+          </svg>
+          <span>Tap for sound</span>
+        </button>
+        <button type="button" class="intro-btn intro-btn--enter" id="introEnter">Enter site &rarr;</button>
+      </div>
+    </div>
+    <div class="intro-bar" id="introBar" aria-hidden="true"></div>
   </div>
 
   <header class="site-header">
@@ -240,12 +257,47 @@
     <section id="books">
       <div class="container">
         <span class="eyebrow">Books</span>
-        <h2 class="section-heading">Three books, one shared conviction</h2>
+        <h2 class="section-heading">Four books, one shared conviction</h2>
         <p class="section-intro">
           Across genres and audiences, each book returns to the same belief: that connection &mdash; to
           ourselves, to each other, and to what we believe &mdash; is the foundation everything else is
           built on.
         </p>
+
+        <!-- Coming 2027: What the Scan Couldn't See -->
+        <article class="book" id="what-the-scan-couldnt-see">
+          <div class="book-cover">
+            <img src="images/what-the-scan-couldnt-see-cover.jpg" alt="Cover of What the Scan Couldn't See by Matthew C. Gee: an engraved brain scan with a golden road winding out of it, marked with tallies">
+            <span class="book-badge book-badge--available">Coming 2027</span>
+          </div>
+          <div class="book-details">
+            <p class="book-series">The Next Book from Matthew C. Gee</p>
+            <h3 class="book-title">What the Scan Couldn&rsquo;t See</h3>
+            <p class="book-subtitle">Some things no scan will ever see.</p>
+            <div class="book-copy">
+              <p>
+                A scan can measure structure. It can measure damage. It cannot detect hope, faith, or purpose.
+              </p>
+              <p>
+                <strong>What the Scan Couldn&rsquo;t See</strong> is a story of struggle, of heartache, and of
+                the resilience that comes only from a God who loves us with undeniable passion. Whatever you
+                face, His plan is already in place.
+              </p>
+              <p>
+                Miracles still happen. Blessings still come. Never give up.
+              </p>
+            </div>
+
+            <div class="book-meta">
+              <div class="book-meta-item">Release<strong>Coming 2027</strong></div>
+              <div class="book-meta-item">Publisher<strong>Palmetto Publishing</strong></div>
+            </div>
+
+            <div class="btn-row">
+              <button type="button" class="btn btn-primary" data-open-trailer>Watch the Trailer</button>
+            </div>
+          </div>
+        </article>
 
         <!-- Featured Book: Roots Before Branches -->
         <article class="book">
@@ -376,6 +428,7 @@
             <div class="btn-row">
               <a href="https://a.co/d/0eSD9vbY" class="btn btn-primary" target="_blank" rel="noopener noreferrer">Buy on Amazon</a>
               <a href="the-god-who-sees.html" class="btn btn-ghost">More Details</a>
+              <button type="button" class="btn btn-ghost" id="tgwsTrailerBtn">Watch the Trailer</button>
             </div>
           </div>
         </article>
@@ -571,7 +624,7 @@
       </ul>
       <p class="footer-fine">
         &copy; <span id="year"></span> Matthew C. Gee <img src="images/tree-mark.svg" alt="" class="tree-mark">
-        &ldquo;Roots Before Branches&rdquo; &mdash; available now &middot; &ldquo;Candice and Sam's Big Adventure&rdquo; &mdash; Summer 2026 &middot; &ldquo;The God Who Sees&rdquo; &mdash; Available Now on Amazon.
+        &ldquo;Roots Before Branches&rdquo; &mdash; available now &middot; &ldquo;Candice and Sam's Big Adventure&rdquo; &mdash; Summer 2026 &middot; &ldquo;The God Who Sees&rdquo; &mdash; Available Now on Amazon &middot; &ldquo;What the Scan Couldn&rsquo;t See&rdquo; &mdash; Coming 2027.
       </p>
     </div>
   </footer>
@@ -628,7 +681,7 @@
     <div class="modal-video-card">
       <button class="modal-close modal-close--video" id="announcementClose" aria-label="Close">&times;</button>
       <div class="modal-video-wrap">
-        <video id="promoVideo" class="modal-video-el" playsinline muted loop preload="auto">
+        <video id="promoVideo" class="modal-video-el" playsinline muted loop preload="none">
           <source src="videos/the-god-who-sees-trailer.mp4" type="video/mp4">
         </video>
         <button class="modal-unmute-btn" id="unmuteBtn" aria-label="Tap to unmute video">
@@ -643,6 +696,7 @@
     </div>
   </div>
 
+  <script src="js/opener.js"></script>
   <script src="js/motion.js"></script>
   <script src="js/main.js"></script>
 </body>

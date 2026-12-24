@@ -240,20 +240,16 @@
     cue.setAttribute('aria-hidden', 'true');
     cue.innerHTML = '<span>Scroll</span><i></i>';
 
-    // With the trailer opener on screen, the hero waits until it closes.
-    var startHero = function (delay) {
-      setTimeout(function () { hero.classList.add('is-in'); }, delay);
-      if (nameEl) {
-        setTimeout(function () {
-          nameEl.innerHTML = nameHTML;
-          nameEl.removeAttribute('aria-label');
-          nameEl.__split = null;
-          nameEl.classList.add('shimmer-text');
-        }, delay + (0.3 + nameChars.length * 0.045 + 1.3) * 1000);
-      }
-    };
-    if (hasIntro) doc.addEventListener('mg:intro-end', function () { startHero(400); }, { once: true });
-    else startHero(120);
+    var startAt = hasIntro ? 1650 : 120;
+    setTimeout(function () { hero.classList.add('is-in'); }, startAt);
+    if (nameEl) {
+      setTimeout(function () {
+        nameEl.innerHTML = nameHTML;
+        nameEl.removeAttribute('aria-label');
+        nameEl.__split = null;
+        nameEl.classList.add('shimmer-text');
+      }, startAt + (0.3 + nameChars.length * 0.045 + 1.3) * 1000);
+    }
 
     if (rootsSvg) setupRoots(rootsSvg);
     setupHeroFX();

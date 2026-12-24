@@ -50,7 +50,6 @@
         }
         setTimeout(function () {
           if (!window.__mgMotionReady) h.classList.remove('motion-on', 'has-intro', 'veil-enter');
-          if (!window.__mgOpenerReady) h.classList.remove('has-intro');
         }, 4000);
       } catch (e) {}
     })();
@@ -62,38 +61,22 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&family=Lato:wght@300;400;700&display=swap" rel="stylesheet">
 
-  <link rel="stylesheet" href="css/style.css">
-  <link rel="stylesheet" href="css/motion.css">
+  <link rel="stylesheet" href="css/style.css?v=20261224">
+  <link rel="stylesheet" href="css/motion.css?v=20261224">
 </head>
 <body>
 
-  <!-- Trailer opener: first visit per session (see motion boot in <head>), or any [data-open-trailer] button -->
-  <div class="intro" id="intro" tabindex="-1" role="dialog" aria-modal="true" aria-label="What the Scan Couldn't See — book trailer">
+  <!-- Intro curtain: first visit per session only (see motion boot in <head>) -->
+  <div class="intro" aria-hidden="true">
     <div class="intro-half intro-half--top"></div>
     <div class="intro-half intro-half--bottom"></div>
-    <div class="intro-stage">
-      <div class="intro-frame">
-        <video id="introVideo" class="intro-video" playsinline muted preload="none"
-          poster="images/what-the-scan-couldnt-see-poster.jpg"
-          data-src="videos/what-the-scan-couldnt-see-trailer.mp4"
-          data-src-small="videos/what-the-scan-couldnt-see-trailer-720.mp4"></video>
-        <button type="button" class="intro-play" id="introPlay" aria-label="Play the trailer">
-          <svg viewBox="0 0 24 24" width="30" height="30" aria-hidden="true"><path d="M7 4.5v15l12.5-7.5z" fill="currentColor"/></svg>
-        </button>
-      </div>
-      <div class="intro-controls">
-        <button type="button" class="intro-btn" id="introSound" aria-pressed="false">
-          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
-            <path d="M11 5L6 9H2v6h4l5 4V5z" fill="currentColor" stroke="none"/>
-            <path class="snd-off" d="M22 9l-6 6M16 9l6 6"/>
-            <path class="snd-on" d="M15.5 9a4 4 0 0 1 0 6M18.5 6.5a8 8 0 0 1 0 11"/>
-          </svg>
-          <span>Tap for sound</span>
-        </button>
-        <button type="button" class="intro-btn intro-btn--enter" id="introEnter">Enter site &rarr;</button>
-      </div>
-    </div>
-    <div class="intro-bar" id="introBar" aria-hidden="true"></div>
+    <div class="intro-horizon"></div>
+    <svg class="intro-mark" viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg">
+      <circle cx="32" cy="32" r="26"/>
+      <text x="32" y="27" text-anchor="middle" font-family="Georgia, 'Times New Roman', serif" font-size="17" font-weight="bold" fill="#f3efe6">M</text>
+      <line x1="14" y1="31" x2="50" y2="31" stroke="#c9a868" stroke-width="0.7"/>
+      <text x="32" y="47" text-anchor="middle" font-family="Georgia, 'Times New Roman', serif" font-size="17" font-weight="bold" fill="#c9a454">G</text>
+    </svg>
   </div>
 
   <header class="site-header">
@@ -294,7 +277,7 @@
             </div>
 
             <div class="btn-row">
-              <button type="button" class="btn btn-primary" data-open-trailer>Watch the Trailer</button>
+              <button type="button" class="btn btn-primary" data-trailer="scan">Watch the Trailer</button>
             </div>
           </div>
         </article>
@@ -428,7 +411,7 @@
             <div class="btn-row">
               <a href="https://a.co/d/0eSD9vbY" class="btn btn-primary" target="_blank" rel="noopener noreferrer">Buy on Amazon</a>
               <a href="the-god-who-sees.html" class="btn btn-ghost">More Details</a>
-              <button type="button" class="btn btn-ghost" id="tgwsTrailerBtn">Watch the Trailer</button>
+              <button type="button" class="btn btn-ghost" data-trailer="tgws">Watch the Trailer</button>
             </div>
           </div>
         </article>
@@ -677,13 +660,11 @@
   </div>
 
   <!-- ===================== ANNOUNCEMENT MODAL (video) ===================== -->
-  <div class="modal-overlay" id="announcementModal" role="dialog" aria-modal="true" aria-label="The God Who Sees — Trailer" hidden>
+  <div class="modal-overlay" id="announcementModal" role="dialog" aria-modal="true" aria-label="Book trailer" hidden>
     <div class="modal-video-card">
       <button class="modal-close modal-close--video" id="announcementClose" aria-label="Close">&times;</button>
       <div class="modal-video-wrap">
-        <video id="promoVideo" class="modal-video-el" playsinline muted loop preload="none">
-          <source src="videos/the-god-who-sees-trailer.mp4" type="video/mp4">
-        </video>
+        <video id="promoVideo" class="modal-video-el" playsinline muted loop preload="none"></video>
         <button class="modal-unmute-btn" id="unmuteBtn" aria-label="Tap to unmute video">
           <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" width="22" height="22">
             <path d="M11 5L6 9H2v6h4l5 4V5z" fill="currentColor"/>
@@ -696,8 +677,7 @@
     </div>
   </div>
 
-  <script src="js/opener.js"></script>
-  <script src="js/motion.js"></script>
-  <script src="js/main.js"></script>
+  <script src="js/motion.js?v=20261224"></script>
+  <script src="js/main.js?v=20261224"></script>
 </body>
 </html>

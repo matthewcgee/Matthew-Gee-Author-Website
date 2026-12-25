@@ -100,7 +100,6 @@
   var vh = window.innerHeight;
   var sy = window.scrollY;
   var lastSy = sy;
-  var velocity = 0;
   var docH = html.scrollHeight;
   var ptr = { x: vw / 2, y: vh / 2, tx: 0, ty: 0, nx: 0, ny: 0, vx: 0, vy: 0, seen: false };
   var frameTasks = [];
@@ -253,7 +252,6 @@
 
     if (rootsSvg) setupRoots(rootsSvg);
     setupHeroFX();
-    setupMarquee();
 
     // Parallax: content lifts away, the tree sinks and leans toward the pointer.
     var heroH = hero.offsetHeight;
@@ -473,43 +471,6 @@
         ctx.restore();
       }
       ctx.globalAlpha = 1;
-    });
-  }
-
-  /* Ribbon of titles that speeds up, reverses and leans with scrolling. */
-  function setupMarquee() {
-    var phrases = ['What the Scan Couldn’t See', 'Coming 2027', 'Roots Before Branches', 'The God Who Sees', 'Candice and Sam’s Big Adventure', 'See more clearly. Lead more fully.'];
-    var wrap = make('div', 'marquee');
-    wrap.setAttribute('aria-hidden', 'true');
-    var track = make('div', 'marquee-track', wrap);
-    function item() {
-      var it = make('div', 'marquee-item');
-      phrases.forEach(function (p, i) {
-        var s = make('span', i % 2 ? 'ghost' : 'solid', it);
-        s.textContent = p;
-        make('span', 'star', it).textContent = '✦';
-      });
-      return it;
-    }
-    track.appendChild(item());
-    hero.parentNode.insertBefore(wrap, hero.nextSibling);
-    // Fill at least two viewports, then double for a seamless loop.
-    var guard = 0;
-    while (track.scrollWidth < vw * 1.2 && guard++ < 6) track.appendChild(item());
-    var half = track.scrollWidth;
-    Array.prototype.slice.call(track.children).forEach(function (c) { track.appendChild(c.cloneNode(true)); });
-    window.addEventListener('resize', function () { half = track.scrollWidth / 2; }, { passive: true });
-
-    var x = 0, dir = 1, skew = 0, on = true;
-    new IntersectionObserver(function (e) { on = e[0].isIntersecting; }).observe(wrap);
-    onFrame(function (dt) {
-      if (!on) return;
-      var k = dt / 16.67;
-      if (Math.abs(velocity) > 1.5) dir = velocity > 0 ? 1 : -1;
-      x += (0.75 + Math.min(Math.abs(velocity) * 0.55, 28)) * dir * k;
-      x = ((x % half) + half) % half;
-      skew = lerp(skew, clamp(-velocity * 0.45, -14, 14), 0.12);
-      track.style.transform = 'translate3d(' + (-x).toFixed(2) + 'px,0,0) skewX(' + skew.toFixed(2) + 'deg)';
     });
   }
 
@@ -751,7 +712,6 @@
     var dt = Math.min(50, now - last);
     last = now;
     sy = window.scrollY;
-    velocity = lerp(velocity, sy - lastSy, 0.25);
     ptr.nx = lerp(ptr.nx, ptr.tx, 0.06);
     ptr.ny = lerp(ptr.ny, ptr.ty, 0.06);
     ptr.vx *= 0.85;

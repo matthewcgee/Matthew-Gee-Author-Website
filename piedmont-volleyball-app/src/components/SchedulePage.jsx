@@ -131,6 +131,7 @@ export default function SchedulePage() {
               <div className="tournament-name">{t.name}</div>
               <div className="tournament-meta">{t.location}</div>
             </div>
+            {t.stayToPlay && <span className="pill pill-stay">Stay to Play</span>}
             {t.status && <span className="pill pill-tbd">{t.status}</span>}
           </div>
         ))}

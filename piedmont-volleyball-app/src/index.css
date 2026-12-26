@@ -313,6 +313,7 @@ button {
   text-transform: uppercase;
 }
 .pill-tbd { background: transparent; border: 1px solid var(--silver); color: var(--silver); }
+.pill-stay { background: transparent; border: 1px solid var(--accent); color: var(--accent); white-space: nowrap; flex-shrink: 0; }
 
 /* ---- Match list (Schedule tab) ---- */
 

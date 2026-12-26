@@ -1,20 +1,19 @@
 /* ===========================================================
    Matthew C. Gee — Author Site
-   Autumn 2026 update — warm amber, copper, and russet tones
-   layered over the original dark charcoal palette.
+   Deep navy and gold, taken from the cover of
+   What the Scan Couldn't See.
    =========================================================== */
 
 :root {
-  --color-bg: #0c0b09;
-  --color-bg-alt: #161310;
-  --color-bg-card: #1e1a15;
-  --color-line: #302a22;
-  --color-gold: #c9a454;
-  --color-gold-bright: #e8c070;
-  --color-amber: #c97a2a;
-  --color-copper: #a0522d;
-  --color-cream: #f5efe3;
-  --color-muted: #a89e8e;
+  --color-bg: #061528;
+  --color-bg-alt: #0a1d36;
+  --color-bg-card: #0d2442;
+  --color-line: #1d3a5f;
+  --color-gold: #d1a456;
+  --color-gold-bright: #edcb86;
+  --color-blue: #5f8fc9;
+  --color-cream: #f6f0e2;
+  --color-muted: #a9b8cc;
 
   --font-display: 'Playfair Display', Georgia, 'Times New Roman', serif;
   --font-body: 'Lato', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
@@ -133,7 +132,7 @@ section:last-of-type {
 }
 
 .btn-ghost:hover {
-  background: rgba(201, 168, 104, 0.12);
+  background: rgba(209, 164, 86, 0.12);
   color: var(--color-gold-bright);
   border-color: var(--color-gold-bright);
 }
@@ -152,7 +151,7 @@ section:last-of-type {
   left: 0;
   right: 0;
   z-index: 100;
-  background: rgba(11, 12, 14, 0.86);
+  background: rgba(6, 21, 40, 0.86);
   backdrop-filter: blur(10px);
   border-bottom: 1px solid var(--color-line);
 }
@@ -265,10 +264,7 @@ section:last-of-type {
   padding-top: 120px;
   padding-bottom: 80px;
   overflow: hidden;
-  background:
-    radial-gradient(ellipse at 50% 38%, rgba(201, 140, 50, 0.2), transparent 62%),
-    radial-gradient(ellipse at 80% 80%, rgba(160, 82, 45, 0.1), transparent 50%),
-    linear-gradient(180deg, #0c0b09 0%, #120f0a 55%, #0c0b09 100%);
+  background: linear-gradient(180deg, #04101f 0%, #0a2140 58%, var(--color-bg) 100%);
   border-bottom: 1px solid var(--color-line);
 }
 
@@ -545,7 +541,7 @@ section:last-of-type {
 }
 
 .retailer-pill.is-link:hover {
-  background: rgba(201, 168, 104, 0.12);
+  background: rgba(209, 164, 86, 0.12);
   color: var(--color-gold-bright);
   border-color: var(--color-gold-bright);
 }
@@ -559,11 +555,11 @@ section:last-of-type {
 .audible-pill {
   color: var(--color-gold);
   border-color: var(--color-gold);
-  background: rgba(201, 168, 104, 0.07);
+  background: rgba(209, 164, 86, 0.07);
 }
 
 .audible-pill.is-link:hover {
-  background: rgba(201, 168, 104, 0.18);
+  background: rgba(209, 164, 86, 0.18);
   color: var(--color-gold-bright);
   border-color: var(--color-gold-bright);
 }
@@ -624,7 +620,7 @@ section:last-of-type {
 .speaking-card {
   border: 1px solid var(--color-gold);
   padding: 36px;
-  background: linear-gradient(160deg, rgba(201, 168, 104, 0.1), transparent 60%);
+  background: linear-gradient(160deg, rgba(70, 130, 205, 0.18), transparent 60%);
   align-self: start;
 }
 
@@ -652,7 +648,7 @@ section:last-of-type {
 /* ---------- Contact / CTA ---------- */
 .contact-section {
   text-align: center;
-  background: radial-gradient(ellipse at 50% 0%, rgba(201, 168, 104, 0.1), transparent 65%);
+  background: radial-gradient(ellipse at 50% 0%, rgba(70, 130, 205, 0.2), transparent 65%);
 }
 
 .contact-section .section-intro {
@@ -748,7 +744,7 @@ section:last-of-type {
   align-items: center;
   justify-content: center;
   padding: 20px;
-  background: rgba(4, 4, 5, 0.88);
+  background: rgba(3, 11, 22, 0.88);
   backdrop-filter: blur(4px);
   opacity: 0;
   transition: opacity 0.3s ease;
@@ -812,8 +808,8 @@ section:last-of-type {
   width: 36px;
   height: 36px;
   border-radius: 50%;
-  border: 1px solid rgba(201,168,104,0.4);
-  background: rgba(10,10,12,0.7);
+  border: 1px solid rgba(209, 164, 86,0.4);
+  background: rgba(6,21,40,0.7);
   color: var(--color-cream);
   font-size: 1.4rem;
   line-height: 1;
@@ -899,7 +895,7 @@ section:last-of-type {
   width: 68%;
   max-width: 220px;
   box-shadow: 0 24px 60px -10px rgba(0,0,0,0.9);
-  border: 1px solid rgba(201,168,104,0.25);
+  border: 1px solid rgba(209, 164, 86,0.25);
 }
 
 .modal-tgws-cover img {
@@ -915,7 +911,7 @@ section:last-of-type {
   font-size: 0.68rem;
   letter-spacing: 0.22em;
   text-transform: uppercase;
-  color: rgba(201,168,104,0.7);
+  color: rgba(209, 164, 86,0.7);
 }
 
 /* Right panel — copy */
@@ -924,7 +920,7 @@ section:last-of-type {
   flex-direction: column;
   justify-content: center;
   padding: 48px 44px 40px 40px;
-  background: #0d0d10;
+  background: #0a1d36;
 }
 
 .modal-tgws-eyebrow {
@@ -963,7 +959,7 @@ section:last-of-type {
 .modal-tgws-rule {
   width: 100%;
   height: 1px;
-  background: rgba(201,168,104,0.3);
+  background: rgba(209, 164, 86,0.3);
   margin-bottom: 22px;
   border: none;
 }
@@ -981,7 +977,7 @@ section:last-of-type {
   gap: 10px;
   padding: 15px 28px;
   background: var(--color-gold);
-  color: #0a0a0c;
+  color: #061528;
   font-family: var(--font-body);
   font-size: 0.82rem;
   font-weight: 700;
@@ -997,7 +993,7 @@ section:last-of-type {
 
 .modal-tgws-cta:hover {
   background: var(--color-gold-bright);
-  color: #0a0a0c;
+  color: #061528;
 }
 
 .modal-tgws-domain {
@@ -1005,7 +1001,7 @@ section:last-of-type {
   font-size: 0.68rem;
   letter-spacing: 0.2em;
   text-transform: uppercase;
-  color: rgba(167,163,154,0.4);
+  color: rgba(169,184,204,0.4);
 }
 
 @media (max-width: 660px) {
@@ -1032,33 +1028,11 @@ section:last-of-type {
   }
 }
 
-/* ---- Autumn leaf accent (hero) ---- */
-.autumn-leaves {
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
-  z-index: 0;
-  overflow: hidden;
-}
-.autumn-leaves svg {
-  position: absolute;
-  opacity: 0.06;
-}
-.autumn-leaves svg:nth-child(1) { top: 8%; left: 6%;  width: 120px; transform: rotate(-20deg); }
-.autumn-leaves svg:nth-child(2) { top: 12%; right: 8%; width: 90px;  transform: rotate(35deg); }
-.autumn-leaves svg:nth-child(3) { bottom: 20%; left: 3%; width: 70px; transform: rotate(10deg); }
-.autumn-leaves svg:nth-child(4) { bottom: 15%; right: 5%; width: 100px; transform: rotate(-40deg); }
-
-/* ---- Autumn section divider glow ---- */
-section {
-  border-bottom-color: rgba(201, 140, 50, 0.15);
-}
-
 /* ---- Study Guide Section ---- */
 .study-section {
-  background: linear-gradient(135deg, #100e0a 0%, #16110c 60%, #100e0a 100%);
-  border-top: 1px solid rgba(201,140,50,0.2);
-  border-bottom: 1px solid rgba(201,140,50,0.2);
+  background: linear-gradient(135deg, #081a31 0%, #0d2442 60%, #081a31 100%);
+  border-top: 1px solid rgba(209, 164, 86,0.2);
+  border-bottom: 1px solid rgba(209, 164, 86,0.2);
 }
 
 .study-grid {
@@ -1075,7 +1049,7 @@ section {
 .study-cover-img {
   width: 100%;
   display: block;
-  box-shadow: 0 32px 80px -20px rgba(0,0,0,0.9), 0 0 0 1px rgba(201,140,50,0.2);
+  box-shadow: 0 32px 80px -20px rgba(0,0,0,0.9), 0 0 0 1px rgba(209, 164, 86,0.2);
 }
 
 .study-free-badge {
@@ -1085,7 +1059,7 @@ section {
   width: 68px;
   height: 68px;
   border-radius: 50%;
-  background: var(--color-amber);
+  background: var(--color-gold);
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -1094,7 +1068,7 @@ section {
   font-weight: 700;
   line-height: 1.1;
   text-align: center;
-  box-shadow: 0 8px 24px rgba(201,122,42,0.5);
+  box-shadow: 0 8px 24px rgba(0,0,0,0.45);
 }
 
 .study-free-badge span:first-child {
@@ -1106,13 +1080,13 @@ section {
 
 .study-free-badge span:last-child {
   font-size: 1.1rem;
-  color: #0c0b09;
+  color: #061528;
 }
 
 .study-weeks {
   list-style: none;
   margin: 24px 0 32px;
-  border-top: 1px solid rgba(201,140,50,0.15);
+  border-top: 1px solid rgba(209, 164, 86,0.15);
 }
 
 .study-weeks li {
@@ -1120,7 +1094,7 @@ section {
   gap: 16px;
   align-items: baseline;
   padding: 12px 0;
-  border-bottom: 1px solid rgba(201,140,50,0.1);
+  border-bottom: 1px solid rgba(209, 164, 86,0.1);
   font-size: 0.94rem;
   color: var(--color-muted);
 }
@@ -1153,21 +1127,21 @@ section {
   letter-spacing: 0.16em;
   text-transform: uppercase;
   color: var(--color-gold);
-  border: 1px solid rgba(201,140,50,0.35);
+  border: 1px solid rgba(209, 164, 86,0.35);
   padding: 5px 12px;
 }
 
 .btn-download {
-  background: var(--color-amber);
-  border-color: var(--color-amber);
-  color: #0c0b09;
+  background: var(--color-gold);
+  border-color: var(--color-gold);
+  color: #061528;
   font-size: 0.88rem;
 }
 
 .btn-download:hover {
-  background: #e08a35;
-  border-color: #e08a35;
-  color: #0c0b09;
+  background: #edcb86;
+  border-color: #edcb86;
+  color: #061528;
 }
 
 @media (max-width: 860px) {
@@ -1186,7 +1160,7 @@ section {
   max-height: 90svh;
   border-radius: 2px;
   overflow: hidden;
-  box-shadow: 0 40px 100px rgba(0,0,0,0.9), 0 0 0 1px rgba(201,164,84,0.15);
+  box-shadow: 0 40px 100px rgba(0,0,0,0.9), 0 0 0 1px rgba(209, 164, 86,0.15);
   animation: modalSlideUp 0.45s cubic-bezier(0.16,1,0.3,1) both;
 }
 .modal-video-wrap {
@@ -1221,7 +1195,7 @@ section {
   transition: background 0.2s;
   backdrop-filter: blur(4px);
 }
-.modal-close--video:hover { background: rgba(201,164,84,0.5); }
+.modal-close--video:hover { background: rgba(209, 164, 86,0.5); }
 .modal-unmute-btn {
   position: absolute;
   top: 14px;
@@ -1230,7 +1204,7 @@ section {
   align-items: center;
   gap: 8px;
   background: rgba(0,0,0,0.72);
-  border: 1px solid rgba(201,164,84,0.5);
+  border: 1px solid rgba(209, 164, 86,0.5);
   color: var(--color-gold);
   font-family: var(--font-body);
   font-size: 0.75rem;
@@ -1243,7 +1217,7 @@ section {
   transition: background 0.2s, border-color 0.2s;
   white-space: nowrap;
 }
-.modal-unmute-btn:hover { background: rgba(201,164,84,0.2); border-color: var(--color-gold); }
+.modal-unmute-btn:hover { background: rgba(209, 164, 86,0.2); border-color: var(--color-gold); }
 .modal-unmute-btn.is-hidden { display: none; }
 @media (max-width: 560px) {
   .modal-unmute-btn { top: 8px; left: 8px; padding: 7px 12px; font-size: 0.62rem; letter-spacing: 0.12em; gap: 6px; }
@@ -1257,8 +1231,8 @@ section {
   width: 100%;
   max-height: 92vh;
   overflow-y: auto;
-  background: #0e0b07;
-  border: 1px solid rgba(201,140,50,0.35);
+  background: #081a31;
+  border: 1px solid rgba(209, 164, 86,0.35);
   box-shadow: 0 40px 120px -30px rgba(0,0,0,0.95);
   transform: translateY(24px) scale(0.98);
   transition: transform 0.3s ease;
@@ -1299,7 +1273,7 @@ section {
   z-index: 2;
   width: 72%;
   max-width: 200px;
-  box-shadow: 0 24px 60px -10px rgba(0,0,0,0.92), 0 0 0 1px rgba(201,140,50,0.2);
+  box-shadow: 0 24px 60px -10px rgba(0,0,0,0.92), 0 0 0 1px rgba(209, 164, 86,0.2);
 }
 .modal-autumn-cover img { width: 100%; display: block; }
 
@@ -1319,7 +1293,7 @@ section {
   flex-direction: column;
   justify-content: flex-start;
   padding: 40px 40px 36px 36px;
-  background: #120f0a;
+  background: #0a1d36;
 }
 
 .modal-autumn-eyebrow {
@@ -1361,7 +1335,7 @@ section {
 
 .modal-autumn-rule {
   width: 100%; height: 1px;
-  background: rgba(201,140,50,0.2);
+  background: rgba(209, 164, 86,0.2);
   border: none;
   margin-bottom: 16px;
 }
@@ -1379,7 +1353,7 @@ section {
   gap: 8px;
   padding: 13px 24px;
   background: var(--color-gold);
-  color: #0c0b09;
+  color: #061528;
   font-family: var(--font-body);
   font-size: 0.78rem;
   font-weight: 700;
@@ -1390,7 +1364,7 @@ section {
   margin-bottom: 24px;
   transition: background 0.2s ease;
 }
-.modal-autumn-cta:hover { background: var(--color-gold-bright); color: #0c0b09; }
+.modal-autumn-cta:hover { background: var(--color-gold-bright); color: #061528; }
 
 .modal-autumn-divider {
   display: flex;
@@ -1403,7 +1377,7 @@ section {
   font-size: 0.65rem;
   letter-spacing: 0.2em;
   text-transform: uppercase;
-  color: rgba(201,140,50,0.5);
+  color: rgba(209, 164, 86,0.5);
   white-space: nowrap;
 }
 .modal-autumn-divider::before,
@@ -1411,12 +1385,12 @@ section {
   content: '';
   flex: 1;
   height: 1px;
-  background: rgba(201,140,50,0.2);
+  background: rgba(209, 164, 86,0.2);
 }
 
 .modal-autumn-study {
-  background: rgba(201,140,50,0.06);
-  border: 1px solid rgba(201,140,50,0.2);
+  background: rgba(209, 164, 86,0.06);
+  border: 1px solid rgba(209, 164, 86,0.2);
   padding: 16px 18px;
   display: flex;
   align-items: center;
@@ -1430,7 +1404,7 @@ section {
   display: flex;
   align-items: center;
   justify-content: center;
-  background: rgba(201,140,50,0.12);
+  background: rgba(209, 164, 86,0.12);
   border-radius: 2px;
 }
 .modal-autumn-study-icon svg {
@@ -1456,7 +1430,7 @@ section {
   font-weight: 700;
   letter-spacing: 0.14em;
   text-transform: uppercase;
-  color: var(--color-amber);
+  color: var(--color-gold);
   text-decoration: none;
   white-space: nowrap;
   transition: color 0.2s ease;
@@ -1468,7 +1442,7 @@ section {
   font-size: 0.65rem;
   letter-spacing: 0.18em;
   text-transform: uppercase;
-  color: rgba(167,155,142,0.35);
+  color: rgba(169,184,204,0.35);
   margin-top: 20px;
 }
 
@@ -1487,8 +1461,8 @@ section {
   width: 100%;
   max-height: 92vh;
   overflow-y: auto;
-  background: #0a0d18;
-  border: 1px solid rgba(180,160,100,0.35);
+  background: #061528;
+  border: 1px solid rgba(209, 164, 86,0.35);
   box-shadow: 0 40px 120px -30px rgba(0,0,0,0.95);
   transform: translateY(24px) scale(0.98);
   transition: transform 0.3s ease;
@@ -1518,7 +1492,7 @@ section {
   flex-direction: column;
   justify-content: center;
   padding: 44px 42px 40px 38px;
-  background: #0d1020;
+  background: #0a1d36;
 }
 
 .modal-election-eyebrow {
@@ -1529,13 +1503,13 @@ section {
   font-size: 0.68rem;
   letter-spacing: 0.28em;
   text-transform: uppercase;
-  color: #b8a060;
+  color: #d1a456;
   margin-bottom: 16px;
 }
 .modal-election-line {
   display: inline-block;
   width: 32px; height: 1px;
-  background: #b8a060;
+  background: #d1a456;
   flex-shrink: 0;
 }
 
@@ -1543,21 +1517,21 @@ section {
   font-family: var(--font-display);
   font-size: clamp(1.8rem, 3vw, 2.6rem);
   font-weight: 700;
-  color: #f5efe3;
+  color: #f6f0e2;
   line-height: 1.1;
   margin-bottom: 16px;
 }
 
 .modal-election-rule {
   width: 100%; height: 1px;
-  background: rgba(180,160,100,0.2);
+  background: rgba(209, 164, 86,0.2);
   border: none;
   margin-bottom: 18px;
 }
 
 .modal-election-body {
   font-size: 0.93rem;
-  color: #a89e8e;
+  color: #a9b8cc;
   line-height: 1.7;
   margin-bottom: 6px;
 }
@@ -1567,8 +1541,8 @@ section {
   align-items: center;
   gap: 8px;
   padding: 13px 24px;
-  background: #b8a060;
-  color: #0a0d18;
+  background: #d1a456;
+  color: #061528;
   font-family: var(--font-body);
   font-size: 0.78rem;
   font-weight: 700;
@@ -1580,7 +1554,7 @@ section {
   margin-bottom: 20px;
   transition: background 0.2s ease;
 }
-.modal-election-cta:hover { background: #d4ba78; color: #0a0d18; }
+.modal-election-cta:hover { background: #edcb86; color: #061528; }
 
 .modal-election-domain {
   font-family: var(--font-body);

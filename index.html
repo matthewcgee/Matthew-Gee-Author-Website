@@ -61,21 +61,18 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&family=Lato:wght@300;400;700&display=swap" rel="stylesheet">
 
-  <link rel="stylesheet" href="css/style.css?v=20261224">
-  <link rel="stylesheet" href="css/motion.css?v=20261224b">
+  <link rel="stylesheet" href="css/style.css?v=20261226">
+  <link rel="stylesheet" href="css/motion.css?v=20261226">
 </head>
 <body>
 
   <!-- Intro curtain: first visit per session only (see motion boot in <head>) -->
   <div class="intro" aria-hidden="true">
-    <div class="intro-half intro-half--top"></div>
-    <div class="intro-half intro-half--bottom"></div>
-    <div class="intro-horizon"></div>
     <svg class="intro-mark" viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg">
       <circle cx="32" cy="32" r="26"/>
       <text x="32" y="27" text-anchor="middle" font-family="Georgia, 'Times New Roman', serif" font-size="17" font-weight="bold" fill="#f3efe6">M</text>
-      <line x1="14" y1="31" x2="50" y2="31" stroke="#c9a868" stroke-width="0.7"/>
-      <text x="32" y="47" text-anchor="middle" font-family="Georgia, 'Times New Roman', serif" font-size="17" font-weight="bold" fill="#c9a454">G</text>
+      <line x1="14" y1="31" x2="50" y2="31" stroke="#d1a456" stroke-width="0.7"/>
+      <text x="32" y="47" text-anchor="middle" font-family="Georgia, 'Times New Roman', serif" font-size="17" font-weight="bold" fill="#d1a456">G</text>
     </svg>
   </div>
 
@@ -102,30 +99,31 @@
 
     <!-- ===================== HERO ===================== -->
     <section class="hero" id="top">
+      <div class="hero-light" aria-hidden="true"><i></i><i></i></div>
       <svg class="hero-bg-tree roots-svg" viewBox="0 0 900 620" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false">
         <defs>
           <radialGradient id="rb-glow" cx="50%" cy="46%" r="55%">
-            <stop offset="0%" stop-color="#e7c98a" stop-opacity="0.55"/>
-            <stop offset="45%" stop-color="#c9a868" stop-opacity="0.18"/>
-            <stop offset="100%" stop-color="#c9a868" stop-opacity="0"/>
+            <stop offset="0%" stop-color="#4682cd" stop-opacity="0.32"/>
+            <stop offset="45%" stop-color="#4682cd" stop-opacity="0.18"/>
+            <stop offset="100%" stop-color="#4682cd" stop-opacity="0"/>
           </radialGradient>
           <linearGradient id="rb-rootline" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0%" stop-color="#e7c98a" stop-opacity="0.95"/>
-            <stop offset="100%" stop-color="#c9a868" stop-opacity="0.08"/>
+            <stop offset="0%" stop-color="#edcb86" stop-opacity="0.95"/>
+            <stop offset="100%" stop-color="#d1a456" stop-opacity="0.08"/>
           </linearGradient>
           <linearGradient id="rb-trunkline" x1="0" y1="1" x2="0" y2="0">
-            <stop offset="0%" stop-color="#c9a868" stop-opacity="0.05"/>
-            <stop offset="100%" stop-color="#e7c98a" stop-opacity="0.85"/>
+            <stop offset="0%" stop-color="#d1a456" stop-opacity="0.05"/>
+            <stop offset="100%" stop-color="#edcb86" stop-opacity="0.85"/>
           </linearGradient>
         </defs>
         <ellipse class="r-glow" cx="450" cy="312" rx="320" ry="320" fill="url(#rb-glow)"/>
-        <line class="r-horizon" x1="40" y1="312" x2="860" y2="312" stroke="#2b2e34" stroke-width="1.5"/>
+        <line class="r-horizon" x1="40" y1="312" x2="860" y2="312" stroke="#2c5486" stroke-width="1.5"/>
         <path class="r-trunk" d="M450 312 C450 270 444 230 450 188" stroke="url(#rb-trunkline)" stroke-width="5" stroke-linecap="round"/>
         <path class="r-branch" d="M450 232 C430 222 416 206 414 184" stroke="url(#rb-trunkline)" stroke-width="2.4" stroke-linecap="round"/>
         <path class="r-branch" d="M450 232 C470 222 484 206 486 184" stroke="url(#rb-trunkline)" stroke-width="2.4" stroke-linecap="round"/>
         <path class="r-branch" d="M450 268 C436 260 426 248 424 232" stroke="url(#rb-trunkline)" stroke-width="2" stroke-linecap="round"/>
         <path class="r-branch" d="M450 268 C464 260 474 248 476 232" stroke="url(#rb-trunkline)" stroke-width="2" stroke-linecap="round"/>
-        <ellipse class="r-canopy" cx="450" cy="176" rx="58" ry="54" fill="#0e0f12" stroke="#c9a868" stroke-opacity="0.35" stroke-width="1.4"/>
+        <ellipse class="r-canopy" cx="450" cy="176" rx="58" ry="54" fill="none" stroke="#d1a456" stroke-opacity="0.35" stroke-width="1.4"/>
         <g stroke="url(#rb-rootline)" stroke-width="2.2" stroke-linecap="round" opacity="0.85">
           <path class="r-root" d="M450 312 C448 340 430 356 404 366 C384 374 366 372 344 388"/>
           <path class="r-root" d="M450 312 C452 344 470 360 498 368 C520 374 538 372 560 390"/>
@@ -138,7 +136,7 @@
           <path class="r-root" d="M450 312 C449 386 388 414 326 438"/>
           <path class="r-root" d="M450 312 C451 386 514 414 576 438"/>
         </g>
-        <g stroke="#c9a868" stroke-width="1" stroke-linecap="round" opacity="0.4">
+        <g stroke="#d1a456" stroke-width="1" stroke-linecap="round" opacity="0.4">
           <path class="r-hair" d="M404 366 C396 376 388 382 376 392"/>
           <path class="r-hair" d="M498 368 C506 378 514 384 526 394"/>
           <path class="r-hair" d="M388 392 C378 400 368 406 354 414"/>
@@ -146,16 +144,8 @@
           <path class="r-hair" d="M366 414 C354 422 344 428 328 438"/>
           <path class="r-hair" d="M538 414 C550 422 560 428 576 438"/>
         </g>
-        <g class="r-extras" stroke="#c9a868" stroke-linecap="round"></g>
-        <g class="r-pulses"></g>
+        <g class="r-extras" stroke="#d1a456" stroke-linecap="round"></g>
       </svg>
-      <!-- Autumn leaf accents -->
-      <div class="autumn-leaves" aria-hidden="true">
-        <svg viewBox="0 0 80 100" xmlns="http://www.w3.org/2000/svg"><path d="M40 5 C20 20 5 40 10 70 C15 90 35 95 40 95 C45 95 65 90 70 70 C75 40 60 20 40 5Z M40 5 L40 95 M40 30 C30 35 20 45 15 55 M40 30 C50 35 60 45 65 55" fill="#c97a2a" stroke="none"/></svg>
-        <svg viewBox="0 0 80 100" xmlns="http://www.w3.org/2000/svg"><path d="M40 5 C20 20 5 40 10 70 C15 90 35 95 40 95 C45 95 65 90 70 70 C75 40 60 20 40 5Z M40 5 L40 95 M40 30 C30 35 20 45 15 55 M40 30 C50 35 60 45 65 55" fill="#a0522d" stroke="none"/></svg>
-        <svg viewBox="0 0 80 100" xmlns="http://www.w3.org/2000/svg"><path d="M40 5 C20 20 5 40 10 70 C15 90 35 95 40 95 C45 95 65 90 70 70 C75 40 60 20 40 5Z" fill="#c9a454" stroke="none"/></svg>
-        <svg viewBox="0 0 80 100" xmlns="http://www.w3.org/2000/svg"><path d="M40 5 C20 20 5 40 10 70 C15 90 35 95 40 95 C45 95 65 90 70 70 C75 40 60 20 40 5Z M40 5 L40 95" fill="#8b4513" stroke="none"/></svg>
-      </div>
       <div class="container hero-content">
         <img src="images/tree-mark.svg" alt="" class="tree-mark">
         <h1 class="hero-name">Matthew C. Gee</h1>
@@ -166,7 +156,7 @@
           Matthew's debut book, <em>Roots Before Branches: Reestablishing Connection in Healthcare,
           Leadership, and Society</em>, traces the shared root cause behind today's healthcare strain,
           workforce burnout, and social disconnection &mdash; and makes the case for rebuilding from the
-          ground up. <strong style="color:#c9a868;">Available now on Amazon and wherever books are sold.</strong>
+          ground up. <strong style="color:#d1a456;">Available now on Amazon and wherever books are sold.</strong>
         </p>
         <div class="btn-row">
           <a href="#books" class="btn btn-primary">Discover the Books</a>
@@ -680,7 +670,7 @@
     </div>
   </div>
 
-  <script src="js/motion.js?v=20261224b"></script>
-  <script src="js/main.js?v=20261224"></script>
+  <script src="js/motion.js?v=20261226"></script>
+  <script src="js/main.js?v=20261226"></script>
 </body>
 </html>

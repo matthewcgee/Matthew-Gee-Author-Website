@@ -108,6 +108,6 @@ document.addEventListener('DOMContentLoaded', function () {
   if (isSept11)        arrival = setupModal(document.getElementById('sept11Modal'), ['sept11Close']);
   else if (isElection) arrival = setupModal(document.getElementById('electionModal'), ['electionClose', 'electionCta']);
   if (arrival) {
-    window.setTimeout(arrival, 600 + (document.documentElement.classList.contains('has-intro') ? 2300 : 0));
+    window.setTimeout(arrival, 600 + (document.documentElement.classList.contains('has-intro') ? 1500 : 0));
   }
 });

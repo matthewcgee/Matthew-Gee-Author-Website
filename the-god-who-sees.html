@@ -23,17 +23,17 @@
       } catch (e) {}
     })();
   </script>
-  <link rel="stylesheet" href="css/motion.css">
+  <link rel="stylesheet" href="css/motion.css?v=20261226">
   <style>
     *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
 
     :root {
-      --color-bg: #0a0a0c;
-      --color-surface: #0d0d10;
-      --color-gold: #c9a868;
-      --color-gold-bright: #dfc078;
+      --color-bg: #061528;
+      --color-surface: #0a1d36;
+      --color-gold: #d1a456;
+      --color-gold-bright: #edcb86;
       --color-cream: #f3efe6;
-      --color-muted: #a7a39a;
+      --color-muted: #a9b8cc;
       --font-display: 'Playfair Display', Georgia, serif;
       --font-body: 'Lato', 'Helvetica Neue', sans-serif;
     }
@@ -58,9 +58,9 @@
       align-items: center;
       justify-content: space-between;
       padding: 16px 40px;
-      background: rgba(10,10,12,0.92);
+      background: rgba(6,21,40,0.92);
       backdrop-filter: blur(10px);
-      border-bottom: 1px solid rgba(201,168,104,0.12);
+      border-bottom: 1px solid rgba(209,164,86,0.12);
     }
 
     .nav-logo a {
@@ -102,7 +102,7 @@
       align-items: center;
       justify-content: center;
       overflow: hidden;
-      background: #060608;
+      background: #04101f;
     }
 
     .hero-bg {
@@ -115,8 +115,17 @@
       object-fit: cover;
       object-position: center top;
       display: block;
-      filter: brightness(0.35) saturate(1.1);
+      filter: grayscale(1) brightness(0.34);
       transform: scale(1.04);
+    }
+
+    /* Tint the backdrop navy so only the cover itself carries warm colour */
+    .hero-bg::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: #2f5180;
+      mix-blend-mode: color;
     }
 
     .hero-cover-wrap {
@@ -129,7 +138,7 @@
     .hero-cover-wrap img {
       width: 100%;
       display: block;
-      box-shadow: 0 40px 100px -20px rgba(0,0,0,0.95), 0 0 0 1px rgba(201,168,104,0.2);
+      box-shadow: 0 40px 100px -20px rgba(0,0,0,0.95), 0 0 0 1px rgba(209,164,86,0.2);
     }
 
     .hero-right {
@@ -138,7 +147,7 @@
       justify-content: center;
       padding: 80px 64px 80px 60px;
       background: var(--color-surface);
-      border-left: 1px solid rgba(201,168,104,0.1);
+      border-left: 1px solid rgba(209,164,86,0.1);
     }
 
     .hero-eyebrow {
@@ -181,7 +190,7 @@
     .hero-rule {
       width: 100%;
       height: 1px;
-      background: rgba(201,168,104,0.25);
+      background: rgba(209,164,86,0.25);
       border: none;
       margin-bottom: 28px;
     }
@@ -199,7 +208,7 @@
       font-size: 0.72rem;
       letter-spacing: 0.22em;
       text-transform: uppercase;
-      color: rgba(201,168,104,0.5);
+      color: rgba(209,164,86,0.5);
     }
 
     /* COMING SOON SECTION */
@@ -251,8 +260,8 @@
     }
 
     .retailer-card {
-      border: 1px solid rgba(201,168,104,0.2);
-      background: rgba(201,168,104,0.03);
+      border: 1px solid rgba(209,164,86,0.2);
+      background: rgba(209,164,86,0.03);
       padding: 28px 20px;
       display: flex;
       flex-direction: column;
@@ -262,8 +271,8 @@
     }
 
     .retailer-card:hover {
-      border-color: rgba(201,168,104,0.45);
-      background: rgba(201,168,104,0.06);
+      border-color: rgba(209,164,86,0.45);
+      background: rgba(209,164,86,0.06);
     }
 
     .retailer-icon {
@@ -301,8 +310,8 @@
 
     /* NOTIFY BANNER */
     .notify-banner {
-      background: rgba(201,168,104,0.07);
-      border: 1px solid rgba(201,168,104,0.25);
+      background: rgba(209,164,86,0.07);
+      border: 1px solid rgba(209,164,86,0.25);
       padding: 40px 36px;
       max-width: 600px;
       margin: 0 auto 56px;
@@ -321,7 +330,7 @@
       gap: 10px;
       padding: 14px 28px;
       background: var(--color-gold);
-      color: #0a0a0c;
+      color: #061528;
       font-family: var(--font-body);
       font-size: 0.8rem;
       font-weight: 700;
@@ -337,14 +346,14 @@
     .section-divider {
       width: 60px;
       height: 1px;
-      background: rgba(201,168,104,0.3);
+      background: rgba(209,164,86,0.3);
       margin: 0 auto 56px;
       border: none;
     }
 
     /* FOOTER */
     .footer {
-      border-top: 1px solid rgba(201,168,104,0.1);
+      border-top: 1px solid rgba(209,164,86,0.1);
       padding: 36px 40px;
       display: flex;
       align-items: center;
@@ -389,7 +398,7 @@
     .footer-copy {
       font-family: var(--font-body);
       font-size: 0.72rem;
-      color: rgba(167,163,154,0.35);
+      color: rgba(169,184,204,0.35);
       letter-spacing: 0.1em;
     }
 
@@ -403,7 +412,7 @@
       .hero-right {
         padding: 48px 28px 60px;
         border-left: none;
-        border-top: 1px solid rgba(201,168,104,0.1);
+        border-top: 1px solid rgba(209,164,86,0.1);
       }
 
       .retailers { grid-template-columns: repeat(2, 1fr); }
@@ -430,8 +439,8 @@
       <a href="index.html">
         <svg viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Matthew C. Gee monogram">
           <text x="32" y="28" text-anchor="middle" font-family="Georgia, 'Times New Roman', serif" font-size="23" font-weight="bold" fill="#f3efe6">M</text>
-          <line x1="13" y1="33" x2="51" y2="33" stroke="#c9a868" stroke-width="0.9"/>
-          <text x="32" y="54" text-anchor="middle" font-family="Georgia, 'Times New Roman', serif" font-size="23" font-weight="bold" fill="#c9a868">G</text>
+          <line x1="13" y1="33" x2="51" y2="33" stroke="#d1a456" stroke-width="0.9"/>
+          <text x="32" y="54" text-anchor="middle" font-family="Georgia, 'Times New Roman', serif" font-size="23" font-weight="bold" fill="#d1a456">G</text>
         </svg>
         <span>Matthew C. Gee</span>
       </a>
@@ -554,8 +563,8 @@
     <div class="footer-left">
       <svg viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Matthew C. Gee monogram">
         <text x="32" y="28" text-anchor="middle" font-family="Georgia, 'Times New Roman', serif" font-size="23" font-weight="bold" fill="#f3efe6">M</text>
-        <line x1="13" y1="33" x2="51" y2="33" stroke="#c9a868" stroke-width="0.9"/>
-        <text x="32" y="54" text-anchor="middle" font-family="Georgia, 'Times New Roman', serif" font-size="23" font-weight="bold" fill="#c9a868">G</text>
+        <line x1="13" y1="33" x2="51" y2="33" stroke="#d1a456" stroke-width="0.9"/>
+        <text x="32" y="54" text-anchor="middle" font-family="Georgia, 'Times New Roman', serif" font-size="23" font-weight="bold" fill="#d1a456">G</text>
       </svg>
       <span class="footer-name">Matthew C. Gee</span>
     </div>
@@ -569,6 +578,6 @@
     <span class="footer-copy">&copy; 2026 Matthew C. Gee</span>
   </footer>
 
-  <script src="js/motion.js"></script>
+  <script src="js/motion.js?v=20261226"></script>
 </body>
 </html>

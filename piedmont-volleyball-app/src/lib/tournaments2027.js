@@ -7,7 +7,7 @@ export const TOURNAMENTS_2027 = [
   { name: 'Greensboro Grand Prix', startDate: '2027-01-30', endDate: '2027-01-31', location: 'Greensboro, NC' },
   { name: 'Charlotte AAU Grand Prix', startDate: '2027-02-13', endDate: '2027-02-14', location: 'Rock Hill, SC' },
   { name: 'Clash at the Coliseum', startDate: '2027-03-06', endDate: '2027-03-07', location: 'Greensboro, NC' },
-  { name: 'USAV Sunshine Qualifier', startDate: '2027-03-19', endDate: '2027-03-21', location: 'Orlando, FL', stayToPlay: true },
+  { name: 'USAV Sunshine Qualifier', startDate: '2027-03-19', endDate: '2027-03-21', location: 'Orlando, FL' },
   { name: 'JVA World Challenge', startDate: '2027-04-09', endDate: '2027-04-11', location: 'Louisville, KY' },
   { name: 'Showdown in the Smokies', startDate: '2027-04-24', endDate: '2027-04-25', location: 'Knoxville, TN' },
   { name: 'Local Event', startDate: '2027-05-15', endDate: '2027-05-15', location: 'Greensboro Sportsplex' },

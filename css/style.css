@@ -240,7 +240,8 @@ section:last-of-type {
   }
 
   .nav-links.is-open {
-    max-height: 360px;
+    max-height: 80vh;
+    overflow-y: auto;
   }
 
   .nav-links li {
